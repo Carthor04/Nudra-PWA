@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Ingredientes frescos. Recetas reales. Nutre diferente.">
+  <meta name="theme-color" content="#1D4A3A">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nudra">
+
+  <style>
+    html, body {
+      background-color: #1D4A3A;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /*
+      ── iOS PWA freeze fix ─────────────────────────────────────────────────────
+      iOS WebKit puede pausar requestAnimationFrame cuando no hay nada que
+      compositar. Las animaciones CSS son procesadas por el motor CSS del browser
+      INDEPENDIENTEMENTE de rAF — iOS no puede pausarlas.
+
+      Este div de 1×1 px con transform infinito obliga al compositor a mantenerse
+      activo permanentemente. Flutter comparte el mismo contexto del compositor,
+      por lo que su render loop también permanece activo.
+
+      El div es completamente invisible (z-index -1, detrás del canvas).
+    */
+    #nudra-compositor-keepalive {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+      /* z-index: 1 (no -1): debe estar en la MISMA capa del compositor que
+         el canvas de Flutter. Con z-index negativo queda en una capa separada
+         y no arrastra al compositor de Flutter. */
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.004);
+      animation: nudra-keepalive 3s linear infinite;
+      will-change: transform;
+    }
+    @keyframes nudra-keepalive {
+      0%   { transform: translateX(0px); }
+      50%  { transform: translateX(1px); }
+      100% { transform: translateX(0px); }
+    }
+
+    /* ── Overlay landscape ───────────────────────────────────────────────────── */
+    #nudra-rotate-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #1D4A3A;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      text-align: center;
+      padding: 32px;
+      box-sizing: border-box;
+    }
+    #nudra-rotate-overlay .icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+      animation: nudra-spin 2s linear infinite;
+    }
+    #nudra-rotate-overlay h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+    #nudra-rotate-overlay p {
+      font-size: 15px;
+      opacity: 0.75;
+      margin: 0;
+      max-width: 260px;
+    }
+    @keyframes nudra-spin {
+      0%   { transform: rotate(0deg);   }
+      25%  { transform: rotate(-90deg); }
+      50%  { transform: rotate(-90deg); }
+      75%  { transform: rotate(0deg);   }
+      100% { transform: rotate(0deg);   }
+    }
+  </style>
+
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>Nudra</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="google-signin-client_id" content="827401328955-skdo8auc2eqr9ce90n2ni6g1mds2eucc.apps.googleusercontent.com">
+</head>
+<body>
+  <!--
+    Este div (1×1 px, detrás del canvas) tiene una animación CSS infinita.
+    Mantiene el compositor de iOS activo para que Flutter no se congele.
+  -->
+  <div id="nudra-compositor-keepalive" aria-hidden="true"></div>
+
+  <!-- Overlay de orientación landscape -->
+  <div id="nudra-rotate-overlay">
+    <div class="icon">📱</div>
+    <h2>Gira tu dispositivo</h2>
+    <p>Nudra está diseñada para usarse en modo vertical.</p>
+  </div>
+
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // ── Bloqueo de orientación (overlay landscape) ──────────────────────────
+    (function() {
+      var overlay = document.getElementById('nudra-rotate-overlay');
+      function checkOrientation() {
+        if (!overlay) return;
+        var isMobileUA = /iphone|ipad|ipod|android/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isLandscape = window.innerWidth > window.innerHeight;
+        overlay.style.display = (isMobileUA && isLandscape) ? 'flex' : 'none';
+      }
+      window.addEventListener('resize', checkOrientation);
+      window.addEventListener('orientationchange', function() {
+        setTimeout(checkOrientation, 100);
+      });
+      checkOrientation();
+    })();
+
+    // ── Install prompt (Android) ─────────────────────────────────────────────
+    var deferredPrompt;
+    window.nudraInstallAvailable = false;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      window.nudraInstallAvailable = true;
+    });
+    window.installNudra = function() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function() {
+          deferredPrompt = null;
+          window.nudraInstallAvailable = false;
+        });
+      }
+    };
+
+    // ── Detección de plataforma ──────────────────────────────────────────────
+    window.isIOS = function() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    };
+    window.isInstalledPWA = function() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+    };
+
+    // ── Recarga automática al volver de background (iOS PWA) ─────────────────
+    //
+    // iOS suspende el proceso WebKit del PWA cuando va a background.
+    // Al retomar, el canvas WebGL de Flutter puede estar muerto.
+    //
+    // Estrategia:
+    //   • PWA en iOS  → recargar si estuvo > 60 s en background
+    //                   (cubre el caso de Stripe: usuario sale ~2-3 min)
+    //   • PWA Android → recargar si estuvo > 10 min
+    //   • Navegador   → no recargar
+    //   • bfcache     → siempre recargar
+    (function() {
+      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isStandalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      if (!isStandalone) return;
+
+      var MAX_BG_MS = isIOS ? 60 * 1000 : 10 * 60 * 1000;
+      var hiddenAt = 0;
+
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') {
+          hiddenAt = Date.now();
+        } else if (document.visibilityState === 'visible') {
+          var elapsed = hiddenAt > 0 ? (Date.now() - hiddenAt) : 0;
+          hiddenAt = 0;
+          if (elapsed > MAX_BG_MS) {
+            window.location.replace('/');
+          }
+        }
+      });
+
+      // bfcache: el canvas de Flutter nunca sobrevive → recargar siempre
+      window.addEventListener('pageshow', function(e) {
+        if (e.persisted) window.location.replace('/');
+      });
+    })();
+
+    // ── Viewport kick en iOS PWA (reload con sesión en caché) ───────────────
+    //
+    // Cuando la PWA recarga con sesión recordada, Flutter navega sin ningún
+    // gesto del usuario. iOS puede throttlear rAF al no detectar "actividad".
+    // Girar el dispositivo lo arregla porque genera un resize real.
+    //
+    // Aquí lo simulamos: cambiar el viewport 1px → window.innerWidth cambia →
+    // Flutter ejecuta _updateWindowMetrics() → el pipeline de rendering
+    // se inicializa correctamente → restaurar viewport original.
+    (function() {
+      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isStandalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      if (!isIOS || !isStandalone) return;
+
+      function kickViewport() {
+        var meta = document.querySelector('meta[name="viewport"]');
+        if (!meta) return;
+        var orig = meta.content;
+        var w = window.screen.width;
+        meta.content = orig.replace('width=device-width', 'width=' + (w - 1));
+        setTimeout(function() { meta.content = orig; }, 150);
+      }
+
+      // t=1500ms: Flutter ya montó el splash y está a punto de navegar.
+      // El kick activa el compositor de iOS antes de que decida throttlear.
+      setTimeout(kickViewport, 1500);
+    })();
+
+    // ── WebGL context loss recovery ──────────────────────────────────────────
+    //
+    // En iOS PWA, WebKit puede matar el contexto WebGL cuando la app va a
+    // background o hay presión de memoria. Sin contexto WebGL, Flutter queda
+    // congelado con el último frame visible.
+    //
+    // Detectar la pérdida del contexto y recargar inmediatamente es más confiable
+    // que intentar restaurar el contexto manualmente.
+    (function() {
+      function attachWebGLWatcher() {
+        // Flutter crea un <canvas> dentro de <flt-glass-pane>
+        var canvas = document.querySelector('flt-glass-pane canvas') ||
+                     document.querySelector('canvas');
+        if (!canvas) {
+          // El canvas aún no existe; reintentar hasta que Flutter lo cree
+          setTimeout(attachWebGLWatcher, 500);
+          return;
+        }
+        canvas.addEventListener('webglcontextlost', function(e) {
+          e.preventDefault(); // evitar que el browser destruya el contexto
+          // Dar 200 ms para que el browser intente restaurarlo; si no, recargar
+          setTimeout(function() { window.location.replace('/'); }, 200);
+        });
+      }
+      // Esperar a que Flutter inicialice y cree el canvas (~1-2 s)
+      setTimeout(attachWebGLWatcher, 1500);
+    })();
+  </script>
+</body>
+</html>
