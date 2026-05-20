@@ -68,7 +68,11 @@ class _MyAppState extends ConsumerState<MyApp>
         title: 'Nudra PWA',
         theme: AppTheme.lightTheme,
         builder: (context, child) {
-          return Center(
+          // Align.topCenter en lugar de Center: limita el ancho a 430px
+          // pero alinea desde el TOP, evitando cualquier offset vertical
+          // que Center pudiera introducir al centrar también verticalmente.
+          return Align(
+            alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 430),
               child: child!,
