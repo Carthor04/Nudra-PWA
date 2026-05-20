@@ -31,7 +31,7 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
 
-    Timer(const Duration(milliseconds: 800), _navigate);
+    Timer(const Duration(milliseconds: 300), _navigate);
   }
 
   Future<void> _navigate() async {

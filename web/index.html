@@ -166,14 +166,13 @@
         window.navigator.standalone === true;
     };
 
-    // ── Recarga automática al volver de background (iOS PWA) ─────────────────
+    // ── A: Recarga al volver de background (iOS PWA) ─────────────────────────
     //
-    // iOS suspende el proceso WebKit del PWA cuando va a background.
-    // Al retomar, el canvas WebGL de Flutter puede estar muerto.
+    // El framebuffer WebGL de CanvasKit queda en estado inválido cuando iOS
+    // interrumpe la app. La única solución confiable es recargar la página.
     //
     // Estrategia:
-    //   • PWA en iOS  → recargar si estuvo > 60 s en background
-    //                   (cubre el caso de Stripe: usuario sale ~2-3 min)
+    //   • PWA en iOS  → recargar SIEMPRE al volver de background (MAX_BG_MS = 0)
     //   • PWA Android → recargar si estuvo > 10 min
     //   • Navegador   → no recargar
     //   • bfcache     → siempre recargar
@@ -185,7 +184,9 @@
 
       if (!isStandalone) return;
 
-      var MAX_BG_MS = isIOS ? 60 * 1000 : 10 * 60 * 1000;
+      // iOS: recargar siempre (0 ms = cualquier ida a background).
+      // Android: tolerar hasta 10 min sin recargar.
+      var MAX_BG_MS = isIOS ? 0 : 10 * 60 * 1000;
       var hiddenAt = 0;
 
       document.addEventListener('visibilitychange', function() {
@@ -206,15 +207,16 @@
       });
     })();
 
-    // ── Viewport kick en iOS PWA (reload con sesión en caché) ───────────────
+    // ── B: Canvas WebGL kick (cold start con sesión en caché) ────────────────
     //
-    // Cuando la PWA recarga con sesión recordada, Flutter navega sin ningún
-    // gesto del usuario. iOS puede throttlear rAF al no detectar "actividad".
-    // Girar el dispositivo lo arregla porque genera un resize real.
+    // Al arrancar con sesión recordada, CanvasKit puede inicializar el framebuffer
+    // WebGL en estado inválido — sin que se pierda el contexto formalmente.
+    // Rotar el dispositivo lo corrige porque fuerza a CanvasKit a recrear el
+    // framebuffer con las nuevas dimensiones.
     //
-    // Aquí lo simulamos: cambiar el viewport 1px → window.innerWidth cambia →
-    // Flutter ejecuta _updateWindowMetrics() → el pipeline de rendering
-    // se inicializa correctamente → restaurar viewport original.
+    // Aquí lo simulamos cambiando el atributo `width` del canvas de Flutter
+    // directamente: CanvasKit detecta el cambio, recrea el framebuffer y
+    // continúa renderizando correctamente.
     (function() {
       var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -223,46 +225,29 @@
 
       if (!isIOS || !isStandalone) return;
 
-      function kickViewport() {
-        var meta = document.querySelector('meta[name="viewport"]');
-        if (!meta) return;
-        var orig = meta.content;
-        var w = window.screen.width;
-        meta.content = orig.replace('width=device-width', 'width=' + (w - 1));
-        setTimeout(function() { meta.content = orig; }, 150);
-      }
-
-      // t=1500ms: Flutter ya montó el splash y está a punto de navegar.
-      // El kick activa el compositor de iOS antes de que decida throttlear.
-      setTimeout(kickViewport, 1500);
-    })();
-
-    // ── WebGL context loss recovery ──────────────────────────────────────────
-    //
-    // En iOS PWA, WebKit puede matar el contexto WebGL cuando la app va a
-    // background o hay presión de memoria. Sin contexto WebGL, Flutter queda
-    // congelado con el último frame visible.
-    //
-    // Detectar la pérdida del contexto y recargar inmediatamente es más confiable
-    // que intentar restaurar el contexto manualmente.
-    (function() {
-      function attachWebGLWatcher() {
-        // Flutter crea un <canvas> dentro de <flt-glass-pane>
+      function kickCanvas() {
         var canvas = document.querySelector('flt-glass-pane canvas') ||
                      document.querySelector('canvas');
         if (!canvas) {
-          // El canvas aún no existe; reintentar hasta que Flutter lo cree
-          setTimeout(attachWebGLWatcher, 500);
+          // Canvas aún no existe, reintentar
+          setTimeout(kickCanvas, 300);
           return;
         }
+        // Cambiar width 1px → CanvasKit recrea framebuffer → restaurar
+        var orig = canvas.width;
+        canvas.width = orig + 1;
+        setTimeout(function() { canvas.width = orig; }, 50);
+
+        // También adjuntar el watcher de pérdida de contexto aquí,
+        // ahora que ya tenemos referencia al canvas.
         canvas.addEventListener('webglcontextlost', function(e) {
-          e.preventDefault(); // evitar que el browser destruya el contexto
-          // Dar 200 ms para que el browser intente restaurarlo; si no, recargar
+          e.preventDefault();
           setTimeout(function() { window.location.replace('/'); }, 200);
         });
       }
-      // Esperar a que Flutter inicialice y cree el canvas (~1-2 s)
-      setTimeout(attachWebGLWatcher, 1500);
+
+      // Esperar ~2 s a que Flutter haya creado el canvas y pintado el splash.
+      setTimeout(kickCanvas, 2000);
     })();
   </script>
 </body>
