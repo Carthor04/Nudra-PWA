@@ -1,3 +1,7 @@
+import 'dart:async';
+// ignore: avoid_web_libraries_in_flutter
+import 'dart:html' as html;
+import 'dart:js' as js;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -11,13 +15,11 @@ class NotifRequestResult {
 
 /// Gestiona permisos de notificaciones push (FCM) y el token del dispositivo.
 ///
+/// Usa la Web Notification API (dart:html) para solicitar permisos y evita
+/// MissingPluginException de firebase_messaging en Flutter Web.
+///
 /// IMPORTANTE — iOS Safari:
 ///   requestPermission() DEBE llamarse desde un gesto del usuario (tap de botón).
-///   Si se llama en startup, iOS lo ignora silenciosamente y nunca muestra el prompt.
-///
-/// Flujo recomendado:
-///   1. Al arrancar: llamar [initSilent] — solo guarda token si ya hay permiso.
-///   2. Cuando el usuario toca "Activar notificaciones": llamar [requestAndInit].
 class NotificationService {
   static const String _vapidKey =
       'BBPmnXazmCyZllIJV1ZILni2U41rgEKPJjQm5fw-D4MKDC8zUu_WXxGhgY-b0C7UwtTX4enTemKgZRWkZlfyzKk';
@@ -25,21 +27,12 @@ class NotificationService {
   static final _messaging = FirebaseMessaging.instance;
   static final _db = FirebaseFirestore.instance;
 
-  /// Devuelve el estado del permiso como string: 'granted' | 'denied' | 'default'.
-  /// Usa Firebase Messaging (más fiable que window.Notification.permission en iOS PWA).
+  /// Devuelve el estado del permiso: 'granted' | 'denied' | 'default'.
+  /// Lee directamente de window.Notification.permission (API estándar web).
   static Future<String> getPermissionStatus() async {
     if (!kIsWeb) return 'default';
     try {
-      final settings = await _messaging.getNotificationSettings();
-      switch (settings.authorizationStatus) {
-        case AuthorizationStatus.authorized:
-        case AuthorizationStatus.provisional:
-          return 'granted';
-        case AuthorizationStatus.denied:
-          return 'denied';
-        default:
-          return 'default';
-      }
+      return js.context['Notification']?['permission']?.toString() ?? 'default';
     } catch (e) {
       debugPrint('getPermissionStatus error: $e');
       return 'default';
@@ -47,8 +40,6 @@ class NotificationService {
   }
 
   /// Llama esto al arrancar la app (sin prompt).
-  /// Si el permiso ya fue concedido previamente, registra/actualiza el token.
-  /// Si no hay permiso, no hace nada — espera a que el usuario lo active.
   Future<void> initSilent(String userId) async {
     if (!kIsWeb) return;
     try {
@@ -64,55 +55,42 @@ class NotificationService {
   }
 
   /// Llama esto DESDE UN BOTÓN (gesto del usuario).
-  /// Muestra el prompt nativo de permisos y, si se concede, guarda el token.
-  /// Devuelve [NotifRequestResult] con resultado y mensaje de error descriptivo.
+  ///
+  /// Usa dart:html Notification.requestPermission() en lugar de
+  /// firebase_messaging para evitar MissingPluginException en Flutter Web.
   Future<NotifRequestResult> requestAndInit(String userId) async {
     if (!kIsWeb) {
-      return const NotifRequestResult(granted: false, errorMessage: 'Solo disponible en web.');
+      return const NotifRequestResult(
+          granted: false, errorMessage: 'Solo disponible en web.');
     }
+
     try {
-      debugPrint('NotificationService.requestAndInit: solicitando permiso...');
+      debugPrint('NotificationService: solicitando permiso via Web API...');
 
-      final settings = await _messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-        provisional: false,
-      );
+      // ── Usar la Web Notification API nativa ──────────────────────────────
+      // firebase_messaging.requestPermission() falla en Flutter Web con
+      // MissingPluginException. La API del navegador es equivalente y funciona.
+      final String permission = await html.Notification.requestPermission();
+      debugPrint('NotificationService: Notification.permission=$permission');
 
-      final status = settings.authorizationStatus;
-      debugPrint('NotificationService.requestAndInit: status=${status.name}');
-
-      final granted = status == AuthorizationStatus.authorized ||
-          status == AuthorizationStatus.provisional;
-
-      if (granted) {
-        await _saveToken(userId);
-        return const NotifRequestResult(granted: true);
+      if (permission != 'granted') {
+        final msg = permission == 'denied'
+            ? 'Bloqueado por iOS. Ve a Ajustes → Nudra → Notificaciones.'
+            : 'Permiso no concedido (estado: $permission).';
+        return NotifRequestResult(granted: false, errorMessage: msg);
       }
 
-      // Construir mensaje de error según el estado real
-      String errorMsg;
-      switch (status) {
-        case AuthorizationStatus.denied:
-          errorMsg = 'Bloqueado. Ve a Ajustes → Nudra → Notificaciones.';
-          break;
-        case AuthorizationStatus.notDetermined:
-          errorMsg = 'Permiso no determinado. Intenta de nuevo.';
-          break;
-        default:
-          errorMsg = 'No se pudo activar (estado: ${status.name}).';
-      }
-      debugPrint('NotificationService.requestAndInit: $errorMsg');
-      return NotifRequestResult(granted: false, errorMessage: errorMsg);
+      // ── Permiso concedido → obtener token FCM ────────────────────────────
+      await _saveToken(userId);
+      return const NotifRequestResult(granted: true);
     } catch (e) {
       debugPrint('NotificationService.requestAndInit error: $e');
-      final msg = 'Error al solicitar permiso: $e';
-      return NotifRequestResult(granted: false, errorMessage: msg);
+      return NotifRequestResult(
+          granted: false, errorMessage: 'Error: $e');
     }
   }
 
-  /// Guarda/actualiza el token FCM en Firestore y escucha rotaciones.
+  /// Obtiene y guarda el token FCM en Firestore.
   Future<void> _saveToken(String userId) async {
     try {
       final token = await _messaging.getToken(vapidKey: _vapidKey);
@@ -126,11 +104,11 @@ class NotificationService {
       _messaging.onTokenRefresh.listen((newToken) async {
         try {
           await _db.collection('users').doc(userId).update({'fcmToken': newToken});
-          debugPrint('NotificationService: token FCM actualizado.');
         } catch (_) {}
       });
     } catch (e) {
       debugPrint('NotificationService._saveToken error: $e');
+      rethrow;
     }
   }
 
