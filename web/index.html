@@ -129,14 +129,21 @@
 
     // ── A: Recarga al volver de background (iOS PWA) ─────────────────────────
     //
-    // El framebuffer WebGL de CanvasKit queda en estado inválido cuando iOS
-    // interrumpe la app. La única solución confiable es recargar la página.
+    // El framebuffer WebGL de CanvasKit puede quedar inválido tras backgrounds
+    // largos. La pérdida de contexto inmediata la maneja Block B (webglcontextlost).
+    // Este bloque cubre el caso de background prolongado sin pérdida de contexto.
     //
     // Estrategia:
-    //   • PWA en iOS  → recargar SIEMPRE al volver de background (MAX_BG_MS = 0)
+    //   • PWA en iOS  → recargar si estuvo > 5 min en background
     //   • PWA Android → recargar si estuvo > 10 min
     //   • Navegador   → no recargar
     //   • bfcache     → siempre recargar
+    //
+    // ⚠️  MAX_BG_MS para iOS NO puede ser 0: Google Sign-In abre un popup/sheet
+    //     que manda la app al background brevemente. Con 0 ms, el visibilitychange
+    //     al regresar de Google Auth dispara un reload que destruye la promesa
+    //     signInWithPopup → el usuario vuelve a la pantalla de login.
+    //     5 minutos es suficiente para completar cualquier flujo de auth.
     (function() {
       var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -145,9 +152,9 @@
 
       if (!isStandalone) return;
 
-      // iOS: recargar siempre (0 ms = cualquier ida a background).
+      // iOS: recargar después de 5 min en background.
       // Android: tolerar hasta 10 min sin recargar.
-      var MAX_BG_MS = isIOS ? 0 : 10 * 60 * 1000;
+      var MAX_BG_MS = isIOS ? 5 * 60 * 1000 : 10 * 60 * 1000;
       var hiddenAt = 0;
 
       document.addEventListener('visibilitychange', function() {
