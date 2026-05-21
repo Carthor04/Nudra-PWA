@@ -687,30 +687,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  void _checkNotifPermission() {
+  // Usa Firebase Messaging (más confiable que window.Notification.permission
+  // en iOS PWA, que puede reportar 'denied' incorrectamente).
+  Future<void> _checkNotifPermission() async {
     try {
-      final perm = js.context['Notification']?['permission']?.toString() ?? 'default';
-      if (mounted) setState(() => _notifPermission = perm);
-    } catch (_) {}
+      final settings = await NotificationService.getPermissionStatus();
+      if (mounted) setState(() => _notifPermission = settings);
+    } catch (_) {
+      // Fallback a la API del navegador si Firebase falla
+      try {
+        final perm = js.context['Notification']?['permission']?.toString() ?? 'default';
+        if (mounted) setState(() => _notifPermission = perm);
+      } catch (_) {}
+    }
   }
 
   Future<void> _activarNotificaciones() async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
-    final granted = await NotificationService().requestAndInit(user.uid);
+    final result = await NotificationService().requestAndInit(user.uid);
     if (mounted) {
-      setState(() => _notifPermission = granted ? 'granted' : 'denied');
+      setState(() => _notifPermission = result.granted ? 'granted' : 'denied');
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(granted
+        content: Text(result.granted
             ? '🔔 Notificaciones activadas'
-            : 'Ve a Ajustes → Nudra → Notificaciones → actívalas.'),
-        duration: const Duration(seconds: 4),
+            : result.errorMessage ?? 'Ve a Ajustes → Nudra → Notificaciones → actívalas.'),
+        duration: const Duration(seconds: 6),
       ));
     }
   }
 
   Widget _buildNotificacionesSection() {
-    // Si ya están concedidas no mostrar nada
     if (_notifPermission == 'granted') return const SizedBox.shrink();
 
     final denied = _notifPermission == 'denied';
@@ -756,7 +763,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 3),
                 Text(
                   denied
-                      ? 'Ve a Ajustes del iPhone → desplázate hasta "Nudra" → Notificaciones → actívalas.'
+                      ? 'Toca "Reintentar". Si no funciona: Ajustes → Nudra → Notificaciones.'
                       : 'Recibe avisos cuando tu pedido cambie de estado o el equipo te escriba.',
                   style: const TextStyle(
                     fontSize: 12,
@@ -764,28 +771,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     height: 1.4,
                   ),
                 ),
-                if (!denied) ...[
-                  const SizedBox(height: 10),
-                  GestureDetector(
-                    onTap: _activarNotificaciones,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryAccent,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'Activar notificaciones',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
+                // Botón siempre visible: "Activar" o "Reintentar"
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: _activarNotificaciones,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: denied ? Colors.orange : AppColors.primaryAccent,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      denied ? 'Reintentar' : 'Activar notificaciones',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                ],
+                ),
               ],
             ),
           ),
