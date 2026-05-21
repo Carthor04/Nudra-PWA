@@ -90,7 +90,7 @@ exports.crearPagoIntent = onCall(
 // Se expone en /api/crear-pago via Firebase Hosting rewrite (mismo origen)
 // para evitar problemas de CORS en Flutter Web / dart2js.
 exports.crearPagoIntentHttp = onRequest(
-  { secrets: [stripeSecretKey], region: 'us-central1', cors: true },
+  { secrets: [stripeSecretKey], region: 'us-central1', cors: true, minInstances: 1 },
   async (req, res) => {
     if (req.method !== 'POST') {
       return res.status(405).json({ error: { message: 'Method not allowed' } });
