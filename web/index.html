@@ -5,14 +5,14 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="description" content="Ingredientes frescos. Recetas reales. Nutre diferente.">
   <meta name="theme-color" content="#1D4A3A">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Nudra">
 
   <style>
@@ -23,39 +23,6 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-    }
-
-    /*
-      ── iOS PWA freeze fix ─────────────────────────────────────────────────────
-      iOS WebKit puede pausar requestAnimationFrame cuando no hay nada que
-      compositar. Las animaciones CSS son procesadas por el motor CSS del browser
-      INDEPENDIENTEMENTE de rAF — iOS no puede pausarlas.
-
-      Este div de 1×1 px con transform infinito obliga al compositor a mantenerse
-      activo permanentemente. Flutter comparte el mismo contexto del compositor,
-      por lo que su render loop también permanece activo.
-
-      El div es completamente invisible (z-index -1, detrás del canvas).
-    */
-    #nudra-compositor-keepalive {
-      position: fixed;
-      bottom: 0;
-      right: 0;
-      width: 1px;
-      height: 1px;
-      pointer-events: none;
-      /* z-index: 1 (no -1): debe estar en la MISMA capa del compositor que
-         el canvas de Flutter. Con z-index negativo queda en una capa separada
-         y no arrastra al compositor de Flutter. */
-      z-index: 1;
-      background: rgba(0, 0, 0, 0.004);
-      animation: nudra-keepalive 3s linear infinite;
-      will-change: transform;
-    }
-    @keyframes nudra-keepalive {
-      0%   { transform: translateX(0px); }
-      50%  { transform: translateX(1px); }
-      100% { transform: translateX(0px); }
     }
 
     /* ── Overlay landscape ───────────────────────────────────────────────────── */
@@ -106,12 +73,6 @@
   <meta name="google-signin-client_id" content="827401328955-skdo8auc2eqr9ce90n2ni6g1mds2eucc.apps.googleusercontent.com">
 </head>
 <body>
-  <!--
-    Este div (1×1 px, detrás del canvas) tiene una animación CSS infinita.
-    Mantiene el compositor de iOS activo para que Flutter no se congele.
-  -->
-  <div id="nudra-compositor-keepalive" aria-hidden="true"></div>
-
   <!-- Overlay de orientación landscape -->
   <div id="nudra-rotate-overlay">
     <div class="icon">📱</div>
