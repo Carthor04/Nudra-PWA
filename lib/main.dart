@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging_web/firebase_messaging_web.dart';
+import 'package:flutter_web_plugins/flutter_web_plugins.dart';
 import 'core/theme/app_theme.dart';
 import 'core/firebase/firebase_options.dart';
 import 'core/providers/auth_provider.dart';
@@ -9,6 +12,20 @@ import 'features/splash/views/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Registrar firebase_messaging_web explícitamente.
+  //
+  // El archivo web_plugin_registrant.dart auto-generado puede quedar desactualizado
+  // en builds en caché y omitir este plugin, lo que provoca que FirebaseMessaging
+  // caiga al canal nativo (plugins.flutter.io/firebase_messaging) y lance
+  // MissingPluginException en Flutter Web.
+  //
+  // Llamar registerWith() aquí garantiza que FirebaseMessagingPlatform.instance
+  // siempre apunte a la implementación web antes de cualquier llamada FCM.
+  if (kIsWeb) {
+    FirebaseMessagingWeb.registerWith(webPluginRegistrar);
+  }
+
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );

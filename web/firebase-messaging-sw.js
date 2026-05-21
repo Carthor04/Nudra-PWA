@@ -17,16 +17,14 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// Manejar mensajes en background (app cerrada o en background)
-messaging.onBackgroundMessage(function (payload) {
-  const title = payload.notification?.title || 'Nudra';
-  const options = {
-    body: payload.notification?.body || '',
-    icon: '/icons/Icon-192.png',
-    badge: '/icons/Icon-192.png',
-    data: { url: payload.data?.url || '/' },
-  };
-  self.registration.showNotification(title, options);
+// onBackgroundMessage se registra para que el SDK reconozca este SW como
+// el manejador de FCM. NO llamamos showNotification() aquí porque los mensajes
+// ya incluyen el campo `notification` con opciones `webpush` (icon, badge,
+// requireInteraction, fcmOptions.link), y el SDK los muestra automáticamente.
+// Llamar showNotification() manualmente causaría que la notificación aparezca
+// dos veces.
+messaging.onBackgroundMessage(function (_payload) {
+  // Intencional: sin showNotification() — FCM auto-muestra desde notification+webpush.
 });
 
 // Al tocar la notificación, abrir/enfocar el PWA

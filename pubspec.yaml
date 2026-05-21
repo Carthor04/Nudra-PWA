@@ -42,6 +42,9 @@ dependencies:
   cloud_firestore: ^6.3.0
   cloud_functions: ^6.3.1
   firebase_messaging: ^16.2.2
+  firebase_messaging_web: ^4.1.7
+  flutter_web_plugins:
+    sdk: flutter
   google_fonts: ^6.2.0
   cached_network_image: ^3.3.1
   flutter_map: ^7.0.2
