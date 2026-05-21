@@ -703,7 +703,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(granted
             ? '🔔 Notificaciones activadas'
-            : 'Permiso denegado. Actívalo en Configuración > Safari > Notificaciones.'),
+            : 'Ve a Ajustes → Nudra → Notificaciones → actívalas.'),
         duration: const Duration(seconds: 4),
       ));
     }
