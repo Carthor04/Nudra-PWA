@@ -5,6 +5,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/user_service.dart';
 import '../../../core/widgets/layout_with_nav.dart';
 import 'register_screen.dart';
+import 'forgot_password_screen.dart';
 import '../../user/views/onboarding_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -210,7 +211,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {
-                      _showErrorDialog('Próximamente');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+                      );
                     },
                     child: const Text(
                       '¿Olvidaste tu contraseña?',

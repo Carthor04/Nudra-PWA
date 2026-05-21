@@ -103,27 +103,138 @@ class _MyKitScreenState extends ConsumerState<MyKitScreen> {
   }
 
   Widget _buildSinPedido() {
-    return Center(
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.kitchen, size: 80, color: AppColors.borderInactive),
+          // ── Imagen / ícono hero ──────────────────────────────────────────
+          Container(
+            height: 160,
+            decoration: BoxDecoration(
+              color: AppColors.primaryDark,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  left: 24, top: 24,
+                  child: Text('🥦', style: TextStyle(fontSize: 40, color: Colors.white.withOpacity(0.2))),
+                ),
+                Positioned(
+                  right: 28, bottom: 20,
+                  child: Text('🍋', style: TextStyle(fontSize: 32, color: Colors.white.withOpacity(0.2))),
+                ),
+                Positioned(
+                  right: 20, top: 18,
+                  child: Text('🫑', style: TextStyle(fontSize: 28, color: Colors.white.withOpacity(0.2))),
+                ),
+                const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('🍳', style: TextStyle(fontSize: 52)),
+                    SizedBox(height: 8),
+                    Text(
+                      'Tu primer kit Nudra\nestá a un paso',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 28),
+
+          // ── Cómo funciona ────────────────────────────────────────────────
+          const Text(
+            '¿Cómo funciona?',
+            style: TextStyle(
+              color: AppColors.primaryDark,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 16),
-          const Text('Aún no tienes un kit', style: TextStyle(color: AppColors.secondaryText, fontSize: 16)),
-          const SizedBox(height: 24),
+          _buildStep('1', '🥗', 'Elige tus recetas',
+              'Selecciona 3, 4 o 5 recetas de nuestra carta semanal.'),
+          const SizedBox(height: 12),
+          _buildStep('2', '📦', 'Recibimos tu pedido',
+              'Preparamos todos los ingredientes frescos y los empacamos para ti.'),
+          const SizedBox(height: 12),
+          _buildStep('3', '🚚', 'Te lo llevamos a casa',
+              'Tu kit llega a tu domicilio en León, Gto. el día que elijas.'),
+
+          const SizedBox(height: 32),
+
+          // ── CTA ──────────────────────────────────────────────────────────
           ElevatedButton(
             onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const RecipeSelectionScreen())).then((_) => _loadPedidos());
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const RecipeSelectionScreen()),
+              ).then((_) => _loadPedidos());
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.cta,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              elevation: 0,
             ),
-            child: const Text('Crear mi kit', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Armar mi kit esta semana',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                SizedBox(width: 8),
+                Icon(Icons.arrow_forward, color: Colors.white, size: 18),
+              ],
+            ),
           ),
+          const SizedBox(height: 16),
         ],
       ),
+    );
+  }
+
+  Widget _buildStep(String number, String emoji, String title, String subtitle) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 36, height: 36,
+          decoration: const BoxDecoration(
+            color: AppColors.primaryAccent,
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Text(number, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$emoji  $title',
+                style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.bold, fontSize: 14),
+              ),
+              const SizedBox(height: 3),
+              Text(subtitle, style: const TextStyle(color: AppColors.secondaryText, fontSize: 13, height: 1.4)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
