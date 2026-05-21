@@ -141,9 +141,36 @@ exports.crearPagoIntentHttp = onRequest(
       const Stripe = require('stripe');
       const stripe = Stripe(stripeSecretKey.value());
 
+      // ── Obtener o crear Stripe Customer para este usuario ──────────────────
+      // Vinculamos el PaymentIntent a un Customer para que Stripe guarde la
+      // tarjeta automáticamente. El Payment Element la mostrará precargada en
+      // pagos futuros — el usuario no tendrá que volver a capturarla.
+      const userRef  = admin.firestore().collection('users').doc(uid);
+      const userSnap = await userRef.get();
+      const userData = userSnap.exists ? userSnap.data() : {};
+
+      let stripeCustomerId = userData.stripeCustomerId || null;
+
+      if (!stripeCustomerId) {
+        // Primera vez: crear Customer en Stripe y guardar el ID en Firestore
+        const authUser = await admin.auth().getUser(uid);
+        const customer = await stripe.customers.create({
+          email:    authUser.email    || undefined,
+          name:     authUser.displayName || undefined,
+          metadata: { firebaseUid: uid },
+        });
+        stripeCustomerId = customer.id;
+        await userRef.set({ stripeCustomerId }, { merge: true });
+        console.log(`Stripe Customer creado: ${stripeCustomerId} para uid=${uid}`);
+      }
+
+      // setup_future_usage: 'off_session' → Stripe guarda la tarjeta al pagar.
+      // En pagos futuros el Payment Element la muestra precargada.
       const paymentIntent = await stripe.paymentIntents.create({
         amount: monto,
         currency: 'mxn',
+        customer: stripeCustomerId,
+        setup_future_usage: 'off_session',
         automatic_payment_methods: { enabled: true },
         metadata: {
           pedidoId,
@@ -153,7 +180,7 @@ exports.crearPagoIntentHttp = onRequest(
         },
       });
 
-      console.log(`PaymentIntent creado: ${paymentIntent.id} monto=${monto} key=${key}`);
+      console.log(`PaymentIntent creado: ${paymentIntent.id} monto=${monto} key=${key} customer=${stripeCustomerId}`);
       return res.status(200).json({ clientSecret: paymentIntent.client_secret });
     } catch (e) {
       console.error('crearPagoIntentHttp error:', e);
