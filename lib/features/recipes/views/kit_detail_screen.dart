@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/theme/app_colors.dart';
@@ -36,8 +37,30 @@ class _KitDetailScreenState extends State<KitDetailScreen> {
     try {
       final clientSecret = await FunctionsService.crearPagoIntent(_pedido['id'] as String);
       final pedidoId = _pedido['id'] as String;
-      html.window.location.href =
-          '/payment.html?cs=${Uri.encodeComponent(clientSecret)}&pedido=${Uri.encodeComponent(pedidoId)}';
+
+      // Construir resumen del pedido para mostrarlo en la pantalla de pago
+      final entrega = (_pedido['entrega'] as Map?)?.cast<String, dynamic>() ?? {};
+      final resumen = {
+        'recetas': List<String>.from(_pedido['recetas'] ?? []),
+        'recetasImagenes': List<String>.from(_pedido['recetasImagenes'] ?? []),
+        'porciones': _pedido['porciones'] ?? '2',
+        'total': _pedido['total'],
+        'semana': _pedido['semana'] ?? '',
+        'entrega': {
+          'fecha': entrega['fecha'] ?? '',
+          'horario': entrega['horario'] ?? '',
+          'zona': entrega['zona'] ?? '',
+        },
+      };
+
+      // Guardar el client_secret de forma segura en sessionStorage — nunca en la URL.
+      // sessionStorage es por pestaña y se limpia al cerrarla; payment.html lo lee y
+      // lo elimina inmediatamente después de montarlo en Stripe Elements.
+      html.window.sessionStorage['nudra_cs'] = clientSecret;
+      html.window.sessionStorage['nudra_resumen'] = jsonEncode(resumen);
+
+      // Navegar al checkout SIN exponer el secreto en la URL
+      html.window.location.href = '/payment.html?pedido=${Uri.encodeComponent(pedidoId)}';
     } catch (e) {
       if (mounted) setState(() => _loadingPago = false);
       final msg = e.toString();
