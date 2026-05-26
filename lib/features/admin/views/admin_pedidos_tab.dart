@@ -4,6 +4,7 @@ import 'dart:html' as html;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/services/pedido_service.dart';
 import '../../../core/services/user_service.dart';
+import 'admin_pedido_detail_screen.dart';
 
 class AdminPedidosTab extends StatefulWidget {
   const AdminPedidosTab({super.key});
@@ -149,6 +150,16 @@ class _AdminPedidosTabState extends State<AdminPedidosTab> {
                                 _load();
                               },
                               onDelete: () => _deletePedido(pedido),
+                              onTap: () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AdminPedidoDetailScreen(pedido: pedido),
+                                  ),
+                                );
+                                // Recargar por si el estado cambió en la pantalla de detalle
+                                _load();
+                              },
                             ),
                           );
                         },
@@ -167,6 +178,7 @@ class _PedidoCard extends StatelessWidget {
   final String Function(String) estadoLabel;
   final ValueChanged<String> onEstadoChanged;
   final VoidCallback onDelete;
+  final VoidCallback onTap;
   final String? userPhone;
 
   const _PedidoCard({
@@ -176,6 +188,7 @@ class _PedidoCard extends StatelessWidget {
     required this.estadoLabel,
     required this.onEstadoChanged,
     required this.onDelete,
+    required this.onTap,
     this.userPhone,
   });
 
@@ -251,6 +264,14 @@ class _PedidoCard extends StatelessWidget {
                       onPressed: () => _openWhatsApp(snap.data ?? 'Cliente', estado),
                     ),
                   ),
+                IconButton(
+                  icon: const Icon(Icons.open_in_new, size: 18, color: AppColors.primaryAccent),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  tooltip: 'Ver detalles',
+                  onPressed: onTap,
+                ),
+                const SizedBox(width: 4),
                 IconButton(
                   icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
                   padding: EdgeInsets.zero,
