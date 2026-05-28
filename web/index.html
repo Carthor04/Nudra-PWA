@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Ingredientes frescos. Recetas reales. Nutre diferente.">
+  <meta name="theme-color" content="#1D4A3A">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Nudra">
+
+  <style>
+    html, body {
+      background-color: #1D4A3A;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ── Overlay landscape ───────────────────────────────────────────────────── */
+    #nudra-rotate-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #1D4A3A;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      text-align: center;
+      padding: 32px;
+      box-sizing: border-box;
+    }
+    #nudra-rotate-overlay .icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+      animation: nudra-spin 2s linear infinite;
+    }
+    #nudra-rotate-overlay h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+    #nudra-rotate-overlay p {
+      font-size: 15px;
+      opacity: 0.75;
+      margin: 0;
+      max-width: 260px;
+    }
+    @keyframes nudra-spin {
+      0%   { transform: rotate(0deg);   }
+      25%  { transform: rotate(-90deg); }
+      50%  { transform: rotate(-90deg); }
+      75%  { transform: rotate(0deg);   }
+      100% { transform: rotate(0deg);   }
+    }
+  </style>
+
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>Nudra</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="google-signin-client_id" content="827401328955-skdo8auc2eqr9ce90n2ni6g1mds2eucc.apps.googleusercontent.com">
+</head>
+<body>
+  <!-- Overlay de orientación landscape -->
+  <div id="nudra-rotate-overlay">
+    <div class="icon">📱</div>
+    <h2>Gira tu dispositivo</h2>
+    <p>Nudra está diseñada para usarse en modo vertical.</p>
+  </div>
+
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // ── Bloqueo de orientación (overlay landscape) ──────────────────────────
+    (function() {
+      var overlay = document.getElementById('nudra-rotate-overlay');
+      function checkOrientation() {
+        if (!overlay) return;
+        var isMobileUA = /iphone|ipad|ipod|android/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isLandscape = window.innerWidth > window.innerHeight;
+        overlay.style.display = (isMobileUA && isLandscape) ? 'flex' : 'none';
+      }
+      window.addEventListener('resize', checkOrientation);
+      window.addEventListener('orientationchange', function() {
+        setTimeout(checkOrientation, 100);
+      });
+      checkOrientation();
+    })();
+
+    // ── Install prompt (Android) ─────────────────────────────────────────────
+    var deferredPrompt;
+    window.nudraInstallAvailable = false;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      window.nudraInstallAvailable = true;
+    });
+    window.installNudra = function() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function() {
+          deferredPrompt = null;
+          window.nudraInstallAvailable = false;
+        });
+      }
+    };
+
+    // ── Detección de plataforma ──────────────────────────────────────────────
+    window.isIOS = function() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    };
+    window.isInstalledPWA = function() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+    };
+
+    // ── A: Recarga al volver de background (iOS PWA) ─────────────────────────
+    //
+    // El framebuffer WebGL de CanvasKit puede quedar inválido tras backgrounds
+    // largos. La pérdida de contexto inmediata la maneja Block B (webglcontextlost).
+    // Este bloque cubre el caso de background prolongado sin pérdida de contexto.
+    //
+    // Estrategia:
+    //   • PWA en iOS  → recargar si estuvo > 5 min en background
+    //   • PWA Android → recargar si estuvo > 10 min
+    //   • Navegador   → no recargar
+    //   • bfcache     → siempre recargar
+    //
+    // ⚠️  MAX_BG_MS para iOS NO puede ser 0: Google Sign-In abre un popup/sheet
+    //     que manda la app al background brevemente. Con 0 ms, el visibilitychange
+    //     al regresar de Google Auth dispara un reload que destruye la promesa
+    //     signInWithPopup → el usuario vuelve a la pantalla de login.
+    //     5 minutos es suficiente para completar cualquier flujo de auth.
+    (function() {
+      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isStandalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      if (!isStandalone) return;
+
+      // iOS: recargar después de 5 min en background.
+      // Android: tolerar hasta 10 min sin recargar.
+      var MAX_BG_MS = isIOS ? 5 * 60 * 1000 : 10 * 60 * 1000;
+      var hiddenAt = 0;
+
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') {
+          hiddenAt = Date.now();
+        } else if (document.visibilityState === 'visible') {
+          var elapsed = hiddenAt > 0 ? (Date.now() - hiddenAt) : 0;
+          hiddenAt = 0;
+          if (elapsed > MAX_BG_MS) {
+            window.location.replace('/');
+          }
+        }
+      });
+
+      // bfcache: el canvas de Flutter nunca sobrevive → recargar siempre
+      window.addEventListener('pageshow', function(e) {
+        if (e.persisted) window.location.replace('/');
+      });
+    })();
+
+    // ── B: WebGL context loss recovery ──────────────────────────────────────
+    //
+    // Si iOS mata el contexto WebGL (presión de memoria, background largo),
+    // recargar es la única forma confiable de recuperarlo.
+    // IMPORTANTE: no modificar canvas.width ni ningún atributo del canvas
+    // externamente — CanvasKit pierde la referencia interna y las coordenadas
+    // de hit-test quedan desincronizadas con el rendering visual.
+    (function() {
+      function attachWebGLWatcher() {
+        var canvas = document.querySelector('flt-glass-pane canvas') ||
+                     document.querySelector('canvas');
+        if (!canvas) {
+          setTimeout(attachWebGLWatcher, 500);
+          return;
+        }
+        canvas.addEventListener('webglcontextlost', function(e) {
+          e.preventDefault();
+          setTimeout(function() { window.location.replace('/'); }, 200);
+        });
+      }
+      setTimeout(attachWebGLWatcher, 2000);
+    })();
+  </script>
+</body>
+</html>

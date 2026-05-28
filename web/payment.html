@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1D4A3A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Pago seguro — Nudra</title>
+
+  <!-- Stripe.js — debe cargarse desde js.stripe.com sin excepciones -->
+  <script src="https://js.stripe.com/v3/"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark:   #1D4A3A;
+      --green-accent: #1D9E75;
+      --mint:         #A8D5C1;
+      --cta:          #F5A623;
+      --bg:           #F7F9F7;
+      --text:         #1D4A3A;
+      --text-light:   #6B7C74;
+      --border:       #D8E4DC;
+      --error:        #E53935;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+    }
+
+    /* Header */
+    .header {
+      width: 100%;
+      background: var(--green-dark);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-back {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      color: rgba(255,255,255,0.8);
+    }
+    .header-back:hover { color: #fff; }
+    .header-logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .header-sub {
+      font-size: 12px;
+      color: var(--mint);
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Main content */
+    .container {
+      width: 100%;
+      max-width: 430px;
+      padding: 24px 20px;
+      flex: 1;
+    }
+
+    /* ── Resumen del pedido ─────────────────────────────────────────────── */
+    .summary-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .summary-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    /* Chip de plan */
+    .plan-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #EBF7F2;
+      border: 1px solid var(--mint);
+      border-radius: 20px;
+      padding: 5px 12px;
+      margin-bottom: 14px;
+    }
+    .plan-chip-icon { font-size: 15px; }
+    .plan-chip-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    .plan-chip-sub {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    /* Lista de recetas */
+    .recipe-list {
+      list-style: none;
+      margin: 0 0 16px 0;
+      padding: 0;
+    }
+    .recipe-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #F0F5F2;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .recipe-list li:last-child { border-bottom: none; }
+    .recipe-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green-accent);
+      flex-shrink: 0;
+    }
+
+    /* Entrega */
+    .delivery-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .delivery-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+    .delivery-text { flex: 1; }
+    .delivery-label {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 2px;
+    }
+    .delivery-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Total */
+    .total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      margin-top: 14px;
+    }
+    .total-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .total-amount {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .total-currency {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-left: 4px;
+    }
+    .total-note {
+      font-size: 11px;
+      color: var(--green-accent);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* ── Stripe Payment Element ─────────────────────────────────────────── */
+    .card-section {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    #payment-element { min-height: 60px; }
+
+    .error-msg {
+      display: none;
+      background: #FFF3F3;
+      border: 1px solid #FFCDD2;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--error);
+      line-height: 1.4;
+    }
+    .error-msg.visible { display: block; }
+
+    .pay-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--cta);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+    }
+    .pay-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .pay-btn:not(:disabled):hover { opacity: 0.92; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .secure-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* ── Estado de carga inicial ─────────────────────────────────────────── */
+    .init-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      gap: 16px;
+    }
+    .init-loading .big-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--green-accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .init-loading p { color: var(--text-light); font-size: 14px; }
+
+    /* ── Error de inicialización ─────────────────────────────────────────── */
+    .init-error {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+    }
+    .init-error h3 { color: var(--error); margin-bottom: 8px; font-size: 18px; }
+    .init-error p {
+      color: var(--text-light);
+      font-size: 14px;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .back-link {
+      display: inline-block;
+      padding: 12px 24px;
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <button class="header-back" onclick="history.back()" aria-label="Regresar">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    <span class="header-logo">Nudra</span>
+    <span class="header-sub">🔒&nbsp;Pago seguro</span>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="container">
+
+    <!-- Cargando formulario de pago -->
+    <div class="init-loading" id="init-loading">
+      <div class="big-spinner"></div>
+      <p>Preparando tu pago…</p>
+    </div>
+
+    <!-- Error de inicialización -->
+    <div class="init-error" id="init-error">
+      <h3>Error al cargar</h3>
+      <p>No pudimos preparar el formulario de pago.<br>Por favor regresa e intenta de nuevo.</p>
+      <a class="back-link" href="/">← Regresar</a>
+    </div>
+
+    <!-- Formulario de pago (oculto hasta que Stripe esté listo) -->
+    <div id="payment-form-section" style="display:none">
+
+      <!-- Resumen del pedido -->
+      <div class="summary-card" id="summary-card">
+
+        <div class="summary-title">Resumen de tu pedido</div>
+
+        <!-- Chip de plan -->
+        <div class="plan-chip" id="plan-chip">
+          <span class="plan-chip-icon">🍳</span>
+          <span class="plan-chip-text" id="plan-nombre">Plan</span>
+          <span class="plan-chip-sub" id="plan-detalle"></span>
+        </div>
+
+        <!-- Lista de recetas -->
+        <ul class="recipe-list" id="recipe-list"></ul>
+
+        <!-- Entrega -->
+        <div class="delivery-row">
+          <span class="delivery-icon">📅</span>
+          <div class="delivery-text">
+            <div class="delivery-label">Fecha de entrega</div>
+            <div class="delivery-value" id="entrega-fecha">–</div>
+          </div>
+        </div>
+        <div class="delivery-row" style="padding-top:8px">
+          <span class="delivery-icon">📍</span>
+          <div class="delivery-text">
+            <div class="delivery-label">Zona</div>
+            <div class="delivery-value" id="entrega-zona">–</div>
+          </div>
+        </div>
+
+        <!-- Total -->
+        <div class="total-row">
+          <div>
+            <div class="total-label">Total a pagar</div>
+            <div class="total-note">✓ Envío incluido</div>
+          </div>
+          <div style="text-align:right">
+            <span class="total-amount" id="amount-display">–</span>
+            <span class="total-currency">MXN</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Stripe Payment Element -->
+      <div class="card-section">
+        <div class="section-title">Datos de pago</div>
+        <div id="payment-element"></div>
+      </div>
+
+      <!-- Mensaje de error de pago -->
+      <div class="error-msg" id="error-msg"></div>
+
+      <!-- Botón de pago -->
+      <button class="pay-btn" id="pay-btn" disabled>
+        <div class="spinner" id="spinner"></div>
+        <span id="btn-label">Pagar</span>
+      </button>
+
+      <p class="secure-note">
+        🔒 Pago procesado de forma segura por Stripe
+      </p>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+
+  // ── Leer pedidoId de la URL ───────────────────────────────────────────────
+  const params   = new URLSearchParams(window.location.search);
+  const pedidoId = params.get('pedido');
+
+  // ── Leer client_secret y resumen desde sessionStorage ────────────────────
+  // El secret NUNCA viaja en la URL: lo depositó la PWA en sessionStorage
+  // justo antes de navegar aquí. Lo eliminamos inmediatamente tras leerlo.
+  const cs      = sessionStorage.getItem('nudra_cs');
+  const rawRes  = sessionStorage.getItem('nudra_resumen');
+  sessionStorage.removeItem('nudra_cs');
+  sessionStorage.removeItem('nudra_resumen');
+
+  const resumen = rawRes ? JSON.parse(rawRes) : null;
+
+  const initLoading = document.getElementById('init-loading');
+  const initError   = document.getElementById('init-error');
+  const formSection = document.getElementById('payment-form-section');
+  const errorMsg    = document.getElementById('error-msg');
+  const payBtn      = document.getElementById('pay-btn');
+  const btnLabel    = document.getElementById('btn-label');
+  const spinner     = document.getElementById('spinner');
+
+  function showInitError() {
+    initLoading.style.display = 'none';
+    initError.style.display   = 'block';
+  }
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add('visible');
+  }
+
+  function clearError() {
+    errorMsg.textContent = '';
+    errorMsg.classList.remove('visible');
+  }
+
+  function setLoading(loading) {
+    payBtn.disabled           = loading;
+    spinner.style.display     = loading ? 'block' : 'none';
+    btnLabel.textContent      = loading ? 'Procesando…' : 'Pagar';
+  }
+
+  // ── Validar datos mínimos ─────────────────────────────────────────────────
+  if (!cs || !pedidoId) {
+    showInitError();
+    return;
+  }
+
+  // ── Poblar resumen del pedido ─────────────────────────────────────────────
+  const planNombres = { '2': 'Dúo', '3': 'Trío', '4': 'Cuarteto', '5': 'Familiar' };
+
+  if (resumen) {
+    const numRecetas = (resumen.recetas || []).length;
+    const porciones  = String(resumen.porciones || '2');
+    const planNombre = planNombres[porciones] || ('Plan ' + porciones + 'p');
+
+    document.getElementById('plan-nombre').textContent  = 'Plan ' + planNombre;
+    document.getElementById('plan-detalle').textContent =
+      numRecetas + ' receta' + (numRecetas !== 1 ? 's' : '') +
+      ' · ' + porciones + ' porc. c/u';
+
+    const recipeList = document.getElementById('recipe-list');
+    (resumen.recetas || []).forEach(function (nombre) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="recipe-dot"></span>' + nombre;
+      recipeList.appendChild(li);
+    });
+
+    const entrega = resumen.entrega || {};
+    const fechaHorario = [entrega.fecha, entrega.horario].filter(Boolean).join(' · ');
+    document.getElementById('entrega-fecha').textContent = fechaHorario || '–';
+    document.getElementById('entrega-zona').textContent  = entrega.zona || '–';
+
+    const monto = Number(resumen.total || 0).toLocaleString('es-MX', { minimumFractionDigits: 0 });
+    document.getElementById('amount-display').textContent = '$' + monto;
+  }
+
+  // ── Inicializar Stripe ────────────────────────────────────────────────────
+  var STRIPE_PUBLISHABLE_KEY = 'pk_live_51TW1Ig2M9vwkgt24LZt5PH4V4h3TL2rzaJZe4KajqkNnqp8FSLjQwT1xGBtjv6Gw0PPQnMBbh6OmCE38TyLxGvVw004gfshSrQ';
+
+  var stripe;
+  try {
+    stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+  } catch (e) {
+    console.error('Stripe init error:', e);
+    showInitError();
+    return;
+  }
+
+  // ── Montar Stripe Elements ────────────────────────────────────────────────
+  var elements = stripe.elements({
+    clientSecret: cs,
+    appearance: {
+      theme: 'stripe',
+      variables: {
+        colorPrimary:    '#1D9E75',
+        colorBackground: '#ffffff',
+        colorText:       '#1D4A3A',
+        colorDanger:     '#E53935',
+        fontFamily:      '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        borderRadius:    '10px',
+        spacingUnit:     '4px',
+      },
+    },
+  });
+
+  var paymentElement = elements.create('payment', {
+    layout: 'tabs',
+    defaultValues: { billingDetails: { address: { country: 'MX' } } },
+  });
+
+  paymentElement.mount('#payment-element');
+
+  paymentElement.on('ready', function () {
+    initLoading.style.display = 'none';
+    formSection.style.display = 'block';
+    payBtn.disabled = false;
+  });
+
+  paymentElement.on('loaderror', function () {
+    showInitError();
+  });
+
+  // ── Manejar el envío del formulario ──────────────────────────────────────
+  payBtn.addEventListener('click', async function () {
+    clearError();
+    setLoading(true);
+
+    var returnUrl = window.location.origin + '/?pago=ok&pedido=' + encodeURIComponent(pedidoId);
+
+    var result = await stripe.confirmPayment({
+      elements: elements,
+      confirmParams: { return_url: returnUrl },
+      redirect: 'if_required',
+    });
+
+    if (result.error) {
+      var errorTexts = {
+        'card_declined':      'Tu tarjeta fue rechazada. Verifica los datos o usa otra tarjeta.',
+        'insufficient_funds': 'Fondos insuficientes. Intenta con otra tarjeta.',
+        'expired_card':       'Tu tarjeta está vencida.',
+        'incorrect_cvc':      'El código CVC es incorrecto.',
+        'processing_error':   'Error al procesar el pago. Intenta de nuevo.',
+        'incorrect_number':   'El número de tarjeta es incorrecto.',
+      };
+      var msg = errorTexts[result.error.decline_code || result.error.code]
+             || result.error.message
+             || 'Error al procesar el pago. Intenta de nuevo.';
+      showError(msg);
+      setLoading(false);
+    } else if (result.paymentIntent && result.paymentIntent.status === 'succeeded') {
+      btnLabel.textContent      = '¡Pago exitoso! ✓';
+      spinner.style.display     = 'none';
+      setTimeout(function () {
+        window.location.href = '/?pago=ok&pedido=' + encodeURIComponent(pedidoId);
+      }, 800);
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
