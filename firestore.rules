@@ -9,7 +9,13 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
-      allow write: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && (
+        isAdmin() ||
+        (request.auth.uid == userId &&
+         request.resource.data.get('role', 'user') == resource.data.get('role', 'user'))
+      );
+      allow delete: if isAdmin();
 
       match /paymentMethods/{methodId} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
@@ -22,7 +28,13 @@ service cloud.firestore {
     match /pedidos/{pedidoId} {
       allow read: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
-      allow update: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
+      allow update: if request.auth != null && (
+        isAdmin() ||
+        (resource.data.userId == request.auth.uid &&
+         resource.data.estado == 'pendiente_pago' &&
+         request.resource.data.estado == 'cancelado' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado']))
+      );
       allow delete: if isAdmin();
     }
     match /chats/{userId} {

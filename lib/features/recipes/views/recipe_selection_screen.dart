@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -44,6 +45,8 @@ class _RecipeSelectionScreenState extends ConsumerState<RecipeSelectionScreen> {
   bool _hasTelefono = false;
   // teléfono del usuario (para el banner de WhatsApp)
   String? _telefono;
+  // Domicilio completo del perfil del usuario
+  Map<String, dynamic> _userDomicilio = {};
 
   static void clearCache() {
     _cachedRecipes.clear();
@@ -153,6 +156,7 @@ class _RecipeSelectionScreenState extends ConsumerState<RecipeSelectionScreen> {
         _hasDomicilio = hasDomicilio;
         _hasTelefono = hasTelefono;
         _telefono = telefono.isEmpty ? null : telefono;
+        _userDomicilio = domicilio;
       });
     }
   }
@@ -551,10 +555,8 @@ class _RecipeSelectionScreenState extends ConsumerState<RecipeSelectionScreen> {
               // Verificar que el usuario tenga domicilio registrado
               if (!_hasDomicilio) {
                 if (!mounted) return;
-                await _mostrarFormularioDireccion(context);
-                // Recargar para saber si ya guardó la dirección
-                await _loadRequiredRecipes();
-                if (!_hasDomicilio) return; // Sigue sin dirección, no continuar
+                _mostrarAlertaDireccion(context);
+                return;
               }
 
               final entrega = await _seleccionarEntrega(context);
@@ -592,15 +594,26 @@ class _RecipeSelectionScreenState extends ConsumerState<RecipeSelectionScreen> {
               clearRecipeSelectionCache();
               if (!mounted) return;
 
-              // Guardar referencia al messenger antes del salto async
               final messenger = ScaffoldMessenger.of(context);
 
               // 2. Llamar a Cloud Function para obtener el clientSecret de Stripe
               try {
                 final clientSecret = await FunctionsService.crearPagoIntent(pedidoId);
-                // 3. Navegar a payment.html (mismo origen → no hay freeze en iOS PWA)
-                html.window.location.href =
-                    '/payment.html?cs=${Uri.encodeComponent(clientSecret)}&pedido=${Uri.encodeComponent(pedidoId)}';
+
+                // Guardar en sessionStorage — el secret nunca va en la URL
+                final resumen = {
+                  'recetas': recetasNombres,
+                  'recetasImagenes': recetasImagenes,
+                  'porciones': porciones,
+                  'total': total,
+                  'semana': _semanaActual(),
+                  'entrega': entrega,
+                };
+                html.window.sessionStorage['nudra_cs'] = clientSecret;
+                html.window.sessionStorage['nudra_resumen'] = jsonEncode(resumen);
+
+                // 3. Navegar sin exponer el secreto en la URL
+                html.window.location.href = '/payment.html?pedido=${Uri.encodeComponent(pedidoId)}';
               } catch (e) {
                 final msg = e.toString();
                 messenger.showSnackBar(
@@ -624,114 +637,48 @@ class _RecipeSelectionScreenState extends ConsumerState<RecipeSelectionScreen> {
     );
   }
 
-  /// Muestra un BottomSheet con el formulario de dirección sin salir de la pantalla.
-  /// El kit seleccionado se conserva intacto.
-  Future<void> _mostrarFormularioDireccion(BuildContext context) async {
-    final calleCtrl   = TextEditingController();
-    final numCtrl     = TextEditingController();
-    final coloniaCtrl = TextEditingController();
-    final cpCtrl      = TextEditingController();
-    final ciudadCtrl  = TextEditingController();
-    bool saving = false;
-
-    await showModalBottomSheet(
+  /// Muestra un diálogo informando que se necesita dirección antes de continuar.
+  /// Redirige al perfil con modo edición activo.
+  void _mostrarAlertaDireccion(BuildContext context) {
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (_, setSheet) => Padding(
-          padding: EdgeInsets.only(
-            left: 24, right: 24, top: 24,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.home_outlined, color: AppColors.primaryAccent),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text('Agrega tu dirección de entrega',
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close, color: AppColors.secondaryText),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text('Necesaria para coordinar la entrega de tu kit.',
-                  style: TextStyle(color: AppColors.secondaryText, fontSize: 13)),
-                const SizedBox(height: 16),
-                _fieldSheet('Calle', calleCtrl),
-                const SizedBox(height: 10),
-                _fieldSheet('Número exterior', numCtrl, type: TextInputType.number),
-                const SizedBox(height: 10),
-                _fieldSheet('Colonia', coloniaCtrl),
-                const SizedBox(height: 10),
-                _fieldSheet('Código postal', cpCtrl, type: TextInputType.number),
-                const SizedBox(height: 10),
-                _fieldSheet('Ciudad', ciudadCtrl),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: saving ? null : () async {
-                    if (calleCtrl.text.trim().isEmpty || coloniaCtrl.text.trim().isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Calle y colonia son obligatorias.')));
-                      return;
-                    }
-                    setSheet(() => saving = true);
-                    final user = ref.read(currentUserProvider);
-                    if (user != null) {
-                      await UserService().updateUserProfile(user.uid, {
-                        'domicilio': {
-                          'calle':   calleCtrl.text.trim(),
-                          'numExt':  numCtrl.text.trim(),
-                          'colonia': coloniaCtrl.text.trim(),
-                          'cp':      cpCtrl.text.trim(),
-                          'ciudad':  ciudadCtrl.text.trim(),
-                        },
-                      });
-                    }
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.cta,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: saving
-                    ? const SizedBox(height: 18, width: 18,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : const Text('Guardar dirección',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                ),
-                const SizedBox(height: 8),
-              ],
-            ),
-          ),
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.home_outlined, color: AppColors.primaryAccent),
+            SizedBox(width: 10),
+            Text('Dirección requerida',
+              style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.bold, fontSize: 16)),
+          ],
         ),
-      ),
-    );
-
-    calleCtrl.dispose(); numCtrl.dispose(); coloniaCtrl.dispose();
-    cpCtrl.dispose(); ciudadCtrl.dispose();
-  }
-
-  Widget _fieldSheet(String label, TextEditingController ctrl,
-      {TextInputType type = TextInputType.text}) {
-    return TextField(
-      controller: ctrl,
-      keyboardType: type,
-      decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        content: const Text(
+          'Necesitas guardar tu dirección de entrega antes de confirmar tu kit.\n\n'
+          'Ve a tu perfil y completa los datos de domicilio.',
+          style: TextStyle(color: AppColors.secondaryText, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar', style: TextStyle(color: AppColors.secondaryText)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProfileScreen(initialEditMode: true),
+                ),
+              ).then((_) => _loadRequiredRecipes());
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.cta,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text('Ir a mi perfil', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
       ),
     );
   }
@@ -872,10 +819,20 @@ class _RecipeSelectionScreenState extends ConsumerState<RecipeSelectionScreen> {
                 ElevatedButton(
                   onPressed: _fechaSeleccionada != null && _horarioSeleccionado != null
                     ? () {
+                        // Construir descripción de zona desde el domicilio guardado
+                        final colonia = (_userDomicilio['colonia'] ?? '').toString().trim();
+                        final ciudad  = (_userDomicilio['ciudad']  ?? '').toString().trim();
+                        final calle   = (_userDomicilio['calle']   ?? '').toString().trim();
+                        final numExt  = (_userDomicilio['numExt']  ?? '').toString().trim();
+                        final domicilioCompleto = [
+                          if (calle.isNotEmpty) '$calle${numExt.isNotEmpty ? ' $numExt' : ''}',
+                          if (colonia.isNotEmpty) colonia,
+                          if (ciudad.isNotEmpty) ciudad,
+                        ].join(', ');
                         Navigator.pop(ctx, {
                           'fecha': '${_fechaSeleccionada!.day}/${_fechaSeleccionada!.month}/${_fechaSeleccionada!.year}',
                           'horario': _horarioSeleccionado!,
-                          'zona': 'Zona Norte, León Gto.',
+                          'zona': domicilioCompleto.isNotEmpty ? domicilioCompleto : 'León, Gto.',
                         });
                       }
                     : null,

@@ -1,5 +1,13 @@
 {
   "projects": {
     "default": "nudra-app"
+  },
+  "targets": {
+    "nudra-app": {
+      "hosting": {
+        "app": ["nudra-app"],
+        "landing": ["nudra-landing"]
+      }
+    }
   }
 }

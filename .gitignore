@@ -60,3 +60,22 @@ functions/lib/
 
 # Claude Code interno
 .claude/
+
+# Service account keys — NUNCA publicar
+serviceAccountKey.json
+**/serviceAccountKey.json
+
+# Herramientas de desarrollo local
+.mcp.json
+skills-lock.json
+
+# Archivos internos de trabajo del proyecto
+CLAUDE.md
+PROYECTO.md
+.metadata
+
+# Build outputs y distribución
+landing-dist/
+node_modules/
+package.json
+package-lock.json

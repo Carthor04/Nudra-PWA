@@ -255,31 +255,28 @@ class _KitDetailScreenState extends State<KitDetailScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    // Botón "Ya pagué" por si Stripe no regresa al PWA en iOS
-                    OutlinedButton(
-                      onPressed: () async {
-                        await PedidoService().actualizarPedido(
-                            _pedido['id'], {'estado': 'en_revision'});
-                        if (mounted) {
-                          setState(() => _pedido['estado'] = 'en_revision');
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content:
-                                    Text('¡Listo! Tu pedido está en revisión.')),
-                          );
-                        }
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        side: const BorderSide(color: AppColors.primaryAccent),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.orange.shade200),
                       ),
-                      child: const Text('Ya pagué ✓',
-                          style: TextStyle(
-                              color: AppColors.primaryAccent,
-                              fontWeight: FontWeight.bold)),
+                      child: const Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.info_outline, size: 16, color: Colors.orange),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Completa tu pago para asegurar tu kit. '
+                              'Los kits sin pago pueden ser cancelados.',
+                              style: TextStyle(fontSize: 12, color: Colors.deepOrange, height: 1.4),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
