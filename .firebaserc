@@ -1,12 +1,11 @@
 {
   "projects": {
-    "default": "nudra-app"
+    "default": "diilococina"
   },
   "targets": {
-    "nudra-app": {
+    "diilococina": {
       "hosting": {
-        "app": ["nudra-app"],
-        "landing": ["nudra-landing"]
+        "app": ["diilococina"]
       }
     }
   }

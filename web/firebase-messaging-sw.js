@@ -7,12 +7,12 @@ importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js'
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js');
 
 firebase.initializeApp({
-  apiKey: 'AIzaSyBsLpEw6vDebZub5kTG_FR73QQd9fwml-k',
-  authDomain: 'nudra-app.firebaseapp.com',
-  projectId: 'nudra-app',
-  storageBucket: 'nudra-app.firebasestorage.app',
-  messagingSenderId: '827401328955',
-  appId: '1:827401328955:web:7e946f612f9ecb18883f1e',
+  apiKey: 'AIzaSyCGNGSwp_qVwWiAmqcyLzsHm24ZQ4oSbwU',
+  authDomain: 'diilococina.firebaseapp.com',
+  projectId: 'diilococina',
+  storageBucket: 'diilococina.firebasestorage.app',
+  messagingSenderId: '1019942205649',
+  appId: '1:1019942205649:web:c2650b402ec31588f7edf0',
 });
 
 const messaging = firebase.messaging();

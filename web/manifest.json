@@ -1,7 +1,7 @@
 {
-  "name": "Nudra",
-  "short_name": "Nudra",
-  "description": "Ingredientes frescos. Recetas reales.",
+  "name": "Diilo Cocina",
+  "short_name": "Diilo Cocina",
+  "description": "Ingredientes frescos. Recetas reales. Cocina en casa.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",

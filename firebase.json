@@ -40,30 +40,6 @@
           ]
         }
       ]
-    },
-    {
-      "target": "landing",
-      "public": "landing-dist",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-      "cleanUrls": true,
-      "trailingSlash": false,
-      "rewrites": [
-        { "source": "/aviso-de-privacidad", "destination": "/aviso-de-privacidad.html" },
-        { "source": "/aviso-de-privacidad/", "destination": "/aviso-de-privacidad.html" },
-        { "source": "/acerca-de-nudra", "destination": "/acerca-de-nudra.html" },
-        { "source": "/acerca-de-nudra/", "destination": "/acerca-de-nudra.html" }
-      ],
-      "headers": [
-        {
-          "source": "**",
-          "headers": [
-            {
-              "key": "Cache-Control",
-              "value": "public, max-age=3600"
-            }
-          ]
-        }
-      ]
     }
   ]
 }
