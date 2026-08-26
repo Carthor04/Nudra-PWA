@@ -16,6 +16,7 @@ import '../../auth/views/login_screen.dart';
 import 'onboarding_screen.dart';
 import '../../../core/widgets/whatsapp_banner.dart';
 import '../../../core/services/notification_service.dart';
+import '../../../core/services/pedido_service.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   final bool initialEditMode;
@@ -41,6 +42,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _sugarFree = false;
   String _selectedPortions = '2';
   int _nudraScore = 0;
+  bool _hasPrimerKit = false;
   bool _isEditing = false;
   bool _geolocating = false;
   LatLng? _savedLatLng;
@@ -116,9 +118,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _savedLatLng = LatLng(lat, lng);
             }
 
-            _recalculateScoreAndSet(() {});
             _isLoading = false;
           });
+          // Verificar si ya realizó al menos un pedido (async fuera del setState)
+          final pedidos = await PedidoService().getTodosPedidos(user.uid);
+          final hasPrimerKit = pedidos.any((p) =>
+            (p['estado'] as String? ?? '') != 'pendiente_pago' &&
+            (p['estado'] as String? ?? '') != 'cancelado');
+          if (mounted) {
+            _recalculateScoreAndSet(() { _hasPrimerKit = hasPrimerKit; });
+          }
         }
       }
     } else {
@@ -136,21 +145,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       updateState();
 
       int score = 0;
-      // Datos básicos (35%)
-      if (_name.trim().isNotEmpty) score += 20;
-      if (_email.trim().isNotEmpty) score += 10;
-      if (_telefonoController.text.trim().isNotEmpty) score += 5;
-      // Perfil culinario (25%)
-      if (_perfilActivo.isNotEmpty) score += 15;
-      if (_diasCocina.isNotEmpty) score += 10;
-      // Metas (10%)
-      if (_metas.isNotEmpty) score += 10;
-      // Domicilio (30% — 6 por cada uno de los 5 campos)
-      if (_calleController.text.trim().isNotEmpty) score += 6;
-      if (_numExtController.text.trim().isNotEmpty) score += 6;
-      if (_cpController.text.trim().isNotEmpty) score += 6;
-      if (_coloniaController.text.trim().isNotEmpty) score += 6;
-      if (_ciudadController.text.trim().isNotEmpty) score += 6;
+      // Datos básicos
+      if (_name.trim().isNotEmpty && _name != 'Cargando...') score += 10; // 10%
+      if (_telefonoController.text.trim().isNotEmpty) score += 10;         // 10%
+      // Perfil culinario
+      if (_perfilActivo.isNotEmpty) score += 10;                           // 10%
+      if (_diasCocina.isNotEmpty) score += 5;                              // 5%
+      if (_metas.isNotEmpty) score += 5;                                   // 5%
+      // Domicilio (total 40%)
+      if (_calleController.text.trim().isNotEmpty) score += 10;
+      if (_numExtController.text.trim().isNotEmpty) score += 7;
+      if (_cpController.text.trim().isNotEmpty) score += 8;
+      if (_coloniaController.text.trim().isNotEmpty) score += 7;
+      if (_ciudadController.text.trim().isNotEmpty) score += 8;
+      // Primer kit realizado
+      if (_hasPrimerKit) score += 10;                                      // 10%
 
       _nudraScore = score.clamp(0, 100);
     });
@@ -176,6 +185,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _saveAll() async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
+
+    // Validar que todos los campos de domicilio estén llenos antes de guardar
+    final campos = [
+      (_calleController.text.trim(),    'calle'),
+      (_numExtController.text.trim(),   'número exterior'),
+      (_cpController.text.trim(),       'código postal'),
+      (_coloniaController.text.trim(),  'colonia'),
+      (_ciudadController.text.trim(),   'ciudad'),
+    ];
+    // Si el usuario empezó a llenar el domicilio, exigir que esté completo
+    final algunoLlenado = campos.any((c) => c.$1.isNotEmpty);
+    if (algunoLlenado) {
+      final faltantes = campos.where((c) => c.$1.isEmpty).map((c) => c.$2).toList();
+      if (faltantes.isNotEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('Completa el domicilio: falta ${faltantes.join(', ')}.'),
+            backgroundColor: Colors.orange.shade700,
+          ));
+        }
+        return;
+      }
+    }
+
     await Future.wait([
       _userService.updateUserProfile(user.uid, {
         'telefono': _telefonoController.text.trim(),
@@ -456,68 +489,113 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildNudraScore() {
-    String message = '';
-    String emoji = '';
-    if (_nudraScore < 30) {
-      message = '¡Comienza a llenar tu perfil!';
-      emoji = '🌱';
-    } else if (_nudraScore < 50) {
-      message = '¡Buen inicio! Agrega más datos';
-      emoji = '🚀';
-    } else if (_nudraScore < 75) {
-      message = '¡Ya casi! Sigue completando';
-      emoji = '💪';
-    } else if (_nudraScore < 100) {
-      message = '¡A un paso del 100!';
-      emoji = '🔥';
-    } else {
-      message = '¡Perfil completo! Estás listo';
-      emoji = '🌟';
-    }
+    final String message = _nudraScore < 30
+        ? 'Comienza completando tu información'
+        : _nudraScore < 60
+            ? 'Buen inicio, sigue completando'
+            : _nudraScore < 90
+                ? 'Ya casi tienes el 100%'
+                : _nudraScore < 100
+                    ? 'A un paso del perfil completo'
+                    : 'Perfil completo';
+
+    // Milestones: (label, completado, puntos)
+    final milestones = [
+      ('Agrega tu nombre completo',          _name.isNotEmpty && _name != 'Cargando...', 10),
+      ('Registra tu número de WhatsApp',     _telefonoController.text.trim().isNotEmpty, 10),
+      ('Elige tu perfil culinario',          _perfilActivo.isNotEmpty,                  10),
+      ('Selecciona cuántos días cocinas',    _diasCocina.isNotEmpty,                     5),
+      ('Elige tus metas personales',         _metas.isNotEmpty,                          5),
+      ('Captura tu calle y número',          _calleController.text.trim().isNotEmpty && _numExtController.text.trim().isNotEmpty, 17),
+      ('Agrega CP y colonia',                _cpController.text.trim().isNotEmpty && _coloniaController.text.trim().isNotEmpty,   15),
+      ('Confirma tu ciudad',                 _ciudadController.text.trim().isNotEmpty,   8),
+      ('Realiza tu primer pedido de kit',    _hasPrimerKit,                             10),
+    ];
+
+    final pendientes = milestones.where((m) => !m.$2).toList();
 
     return Container(
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.primaryDark,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Nudra Score', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$message $emoji', 
-                      style: const TextStyle(color: AppColors.mint, fontSize: 13)
-                    ),
-                  ],
+          // Header score
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Nudra Score',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                      const SizedBox(height: 3),
+                      Text(message,
+                        style: const TextStyle(color: AppColors.mint, fontSize: 12)),
+                    ],
+                  ),
                 ),
-              ),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 600),
-                child: Text('$_nudraScore%', 
-                  key: ValueKey<int>(_nudraScore),
-                  style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold)
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 600),
+                  child: Text('$_nudraScore%',
+                    key: ValueKey<int>(_nudraScore),
+                    style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold)),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: _nudraScore / 100,
-              backgroundColor: Colors.white.withOpacity(0.2),
-              color: AppColors.mint,
-              minHeight: 8,
+              ],
             ),
           ),
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: _nudraScore / 100,
+                backgroundColor: Colors.white24,
+                color: AppColors.mint,
+                minHeight: 8,
+              ),
+            ),
+          ),
+          if (pendientes.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.07),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Para llegar al 100%:',
+                    style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5)),
+                  const SizedBox(height: 10),
+                  ...pendientes.map((m) => Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.radio_button_unchecked, size: 14, color: AppColors.mint),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(m.$1,
+                          style: const TextStyle(color: Colors.white70, fontSize: 12))),
+                        Text('+${m.$3}%',
+                          style: const TextStyle(color: AppColors.mint, fontSize: 11, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  )),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
         ],
       ),
     );
@@ -539,8 +617,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Restricciones Alimentarias', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 16)),
-          const SizedBox(height: 16),
+          Row(
+            children: [
+              const Expanded(child: Text('Restricciones Alimentarias',
+                style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 16))),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primaryAccent),
+                tooltip: 'Editar restricciones',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: _editProfile,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           if (activeRestrictions.isEmpty)
             const Text('Sin restricciones configuradas', style: TextStyle(color: AppColors.secondaryText))
           else
@@ -614,61 +704,134 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  String _planNombre() {
+    const nombres = {'2': 'Dúo', '3': 'Trío', '4': 'Familiar', '5': 'Gran Mesa'};
+    const niveles = {'3': 'Esencial', '4': 'Plus', '5': 'Max'};
+    final numDias = _diasCocina.replaceAll(RegExp(r'[^0-9]'), '');
+    final base  = nombres[_selectedPortions] ?? '';
+    final nivel = niveles[numDias] ?? '';
+    if (base.isEmpty) return '';
+    return nivel.isNotEmpty ? '$base $nivel' : base;
+  }
+
   Widget _buildMiPerfilSection() {
     IconData perfilIcon = Icons.eco;
     if (_perfilActivo == 'Alto en proteína') perfilIcon = Icons.fitness_center;
     if (_perfilActivo == 'Cocina regional') perfilIcon = Icons.restaurant;
 
+    final planNombre = _planNombre();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Título + botón editar
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Mi perfil', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 18)),
-            !_isEditing ? TextButton(
-              onPressed: _editProfile,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            const Text('Mi perfil',
+              style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 18)),
+            if (!_isEditing)
+              TextButton(
+                onPressed: _editProfile,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text('Editar', style: TextStyle(color: AppColors.primaryAccent, fontSize: 13, fontWeight: FontWeight.bold)),
               ),
-              child: const Text('Editar perfil', style: TextStyle(color: AppColors.primaryAccent, fontSize: 13, fontWeight: FontWeight.bold)),
-            ) : TextButton(
-              onPressed: _goToOnboarding,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: const Text('Ir a onboarding', style: TextStyle(color: AppColors.secondaryText, fontSize: 13)),
-            ),
           ],
         ),
         const SizedBox(height: 16),
+
+        // Chip del plan actual
+        if (planNombre.isNotEmpty) ...[
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryDark,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.local_dining, color: AppColors.mint, size: 14),
+                    const SizedBox(width: 6),
+                    Text(planNombre,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              GestureDetector(
+                onTap: _goToOnboarding,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.primaryAccent),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.edit, color: AppColors.primaryAccent, size: 12),
+                      SizedBox(width: 4),
+                      Text('Cambiar plan', style: TextStyle(color: AppColors.primaryAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+        ] else ...[
+          GestureDetector(
+            onTap: _goToOnboarding,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.borderInactive),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.add_circle_outline, color: AppColors.primaryAccent),
+                  SizedBox(width: 10),
+                  Text('Seleccionar mi plan', style: TextStyle(color: AppColors.primaryAccent, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+
         Row(
           children: [
-             Icon(perfilIcon, color: AppColors.primaryAccent),
-             const SizedBox(width: 8),
-             Text(_perfilActivo.isNotEmpty ? _perfilActivo : 'No seleccionado', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primaryDark)),
-          ]
+            Icon(perfilIcon, color: AppColors.primaryAccent),
+            const SizedBox(width: 8),
+            Text(_perfilActivo.isNotEmpty ? _perfilActivo : 'Sin perfil culinario',
+              style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primaryDark)),
+          ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Row(
           children: [
-             const Icon(Icons.calendar_today, color: AppColors.primaryAccent),
-             const SizedBox(width: 8),
-             Text(_diasCocina.isNotEmpty ? _diasCocina : 'Días no seleccionados', style: const TextStyle(color: AppColors.secondaryText)),
-          ]
+            const Icon(Icons.calendar_today, color: AppColors.primaryAccent),
+            const SizedBox(width: 8),
+            Text(_diasCocina.isNotEmpty ? _diasCocina : 'Días no seleccionados',
+              style: const TextStyle(color: AppColors.secondaryText)),
+          ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Row(children: [
           const Icon(Icons.people_outline, color: AppColors.primaryAccent),
           const SizedBox(width: 8),
-          Text('$_selectedPortions personas por receta',
+          Text('$_selectedPortions porciones por receta',
             style: const TextStyle(color: AppColors.secondaryText)),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Row(children: [
           const Icon(Icons.phone_outlined, color: AppColors.primaryAccent),
           const SizedBox(width: 8),
@@ -677,6 +840,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: TextField(
                     controller: _telefonoController,
                     keyboardType: TextInputType.phone,
+                    onChanged: (_) => _recalculateScoreAndSet(() {}),
                     decoration: InputDecoration(
                       hintText: 'WhatsApp (ej: 4771234567)',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
@@ -692,7 +856,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
         ]),
         if (_metas.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           const Text('Metas:', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.primaryDark)),
           const SizedBox(height: 8),
           Wrap(
@@ -701,14 +865,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             children: _metas.map((m) => Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.borderInactive.withOpacity(0.3),
+                color: AppColors.borderInactive.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(m, style: const TextStyle(fontSize: 12, color: AppColors.secondaryText)),
             )).toList(),
           ),
-        ]
-      ]
+        ],
+      ],
     );
   }
 
@@ -956,20 +1120,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _buildDomicilioSection() {
     if (!_isEditing) {
-      final bool hasData = _calleController.text.isNotEmpty || 
-                           _numExtController.text.isNotEmpty || 
-                           _coloniaController.text.isNotEmpty || 
+      final bool hasData = _calleController.text.isNotEmpty ||
+                           _numExtController.text.isNotEmpty ||
+                           _coloniaController.text.isNotEmpty ||
                            _ciudadController.text.isNotEmpty;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.home_outlined, color: AppColors.primaryAccent),
-              SizedBox(width: 8),
-              Text('Domicilio de entrega',
-                style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 18)),
+              const Icon(Icons.home_outlined, color: AppColors.primaryAccent),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('Domicilio de entrega',
+                style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 18))),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primaryAccent),
+                tooltip: 'Editar domicilio',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: _editProfile,
+              ),
             ],
           ),
           const SizedBox(height: 16),

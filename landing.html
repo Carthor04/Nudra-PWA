@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nudra — Ingredientes frescos. Recetas reales.</title>
+  <meta name="description" content="Kit de cocina semanal en León, Gto. Elige 3 recetas, recibe los ingredientes exactos y cocina platillos deliciosos en casa. Sin desperdicio, sin complicaciones.">
+  <meta name="theme-color" content="#1D4A3A">
+  <link rel="canonical" href="https://nudra.mx">
+
+  <!-- Open Graph (WhatsApp, Facebook, LinkedIn) -->
+  <meta property="og:type"        content="website">
+  <meta property="og:url"         content="https://nudra.mx">
+  <meta property="og:title"       content="Nudra — Ingredientes frescos. Recetas reales.">
+  <meta property="og:description" content="Kit de cocina semanal en León, Gto. Elige 3 recetas, recibe los ingredientes exactos y cocina en casa. Desde $699/semana.">
+  <meta property="og:image"       content="https://nudra.mx/og-image.jpg">
+  <meta property="og:locale"      content="es_MX">
+  <meta property="og:site_name"   content="Nudra">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:url"         content="https://nudra.mx">
+  <meta name="twitter:title"       content="Nudra — Ingredientes frescos. Recetas reales.">
+  <meta name="twitter:description" content="Kit de cocina semanal en León, Gto. Desde $699/semana.">
+  <meta name="twitter:image"       content="https://nudra.mx/og-image.jpg">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="https://nudra-app.web.app/icons/Icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+  /* ═══════════════════════════ TOKENS ═══════════════════════════ */
+  :root {
+    --green-dark:   #1D4A3A;
+    --green-accent: #1D9E75;
+    --orange-cta:   #F5A623;
+    --cream:        #F5F3ED;
+    --mint:         #9FE1CB;
+    --text-muted:   #5F5E5A;
+    --border:       #D3D1C7;
+    --white:        #FFFFFF;
+    --nav-h:        68px;
+    /* cardboard */
+    --cb-front: #C88848; --cb-side: #9A5C2A;
+    --cb-lid:   #B87535; --cb-dark: #7A4418;
+    --cb-ins:   #3D200A; --cb-tape: #E8CC68;
+    /* dark mode / native chrome */
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ═══════════════════════════ RESET ═══════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body { font-family: 'Quicksand', sans-serif; font-weight: 500;
+    background: var(--cream); color: var(--text-muted);
+    overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  h1,h2,h3 { font-family: 'DM Serif Display', serif; color: var(--green-dark); line-height: 1.1; }
+  a { text-decoration: none; color: inherit; }
+  .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* ═══════════════════════════ BUTTONS ═══════════════════════════ */
+  .btn { display:inline-flex; align-items:center; gap:8px;
+    font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1rem;
+    padding:14px 30px; border-radius:100px; border:none; cursor:pointer;
+    transition:transform 150ms ease, box-shadow 200ms ease, background 200ms ease, color 200ms ease;
+    white-space:nowrap; min-height:44px; touch-action:manipulation; }
+  .btn:focus-visible { outline:3px solid var(--orange-cta); outline-offset:3px; }
+  .btn--primary { background:var(--orange-cta); color:var(--white); }
+  .btn--primary:hover { background:#e09119; transform:translateY(-2px); box-shadow:0 8px 28px rgba(245,166,35,.38); }
+  .btn--outline { background:transparent; color:var(--green-dark); border:2px solid var(--green-dark); }
+  .btn--outline:hover { background:var(--green-dark); color:var(--white); transform:translateY(-2px); }
+  .btn--ghost { background:rgba(255,255,255,.12); color:var(--white); border:1.5px solid rgba(255,255,255,.3); }
+  .btn--ghost:hover { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.5); transform:translateY(-2px); }
+  .btn--lg { font-size:1.1rem; padding:18px 40px; }
+
+  /* ═══════════════════════════ BOX THEATER (FIXED BACKGROUND) ═══════════════════════════ */
+  #bgbox-theater {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 1400px;
+  }
+  /* Amber spotlight behind the box */
+  #bgbox-theater::before {
+    content: '';
+    position: absolute;
+    width: 1050px; height: 1050px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse, rgba(200,136,72,.38) 0%, rgba(245,166,35,.10) 40%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  /* Wrap: the animated container; all box transforms happen here */
+  .bgb-wrap {
+    position: relative;
+    width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: transform;
+    transform-style: preserve-3d;
+  }
+
+  /* ── Flap container ── */
+  .bgb-flap-wrap {
+    position: relative;
+    width: 444px;
+    height: 195px;
+    perspective: 1050px;
+    transform-style: preserve-3d;
+    z-index: 2;
+  }
+  .bgb-flap {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 444px; height: 195px;
+    border-radius: 4px 4px 0 0;
+    background-image:
+      linear-gradient(160deg, #d4924e 0%, var(--cb-lid) 55%, #9a5c2a 100%),
+      repeating-linear-gradient(90deg, transparent 0, transparent 22px, rgba(0,0,0,.04) 22px, rgba(0,0,0,.04) 23px);
+    background-blend-mode: multiply;
+    will-change: transform;
+  }
+  .bgb-flap--front {
+    transform-origin: 50% 100%;
+    transform: rotateX(0deg); /* closed = flat */
+    /* open: rotateX(-105deg) → folds toward viewer */
+    box-shadow: 0 -3px 12px rgba(0,0,0,.15);
+    z-index: 2;
+  }
+  .bgb-flap--back {
+    transform-origin: 50% 100%;
+    transform: rotateX(0deg);
+    background-image:
+      linear-gradient(160deg, #9a5c2a 0%, var(--cb-dark) 60%, #5a3010 100%),
+      repeating-linear-gradient(90deg, transparent 0, transparent 22px, rgba(0,0,0,.06) 22px, rgba(0,0,0,.06) 23px);
+    background-blend-mode: multiply;
+    z-index: 1;
+    /* open: rotateX(105deg) → folds away from viewer */
+  }
+  /* Logo on front flap */
+  .bgb-flap--front::after {
+    content: 'nudra';
+    position: absolute;
+    bottom: 18px; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'DM Serif Display', serif;
+    font-size: .9rem; letter-spacing: 3px;
+    color: rgba(255,255,255,.4);
+  }
+
+  /* ── Box body ── */
+  .bgb-body {
+    position: relative;
+    width: 444px;
+  }
+
+  /* Interior strip (top of body, visible when flaps open) */
+  .bgb-interior {
+    width: 444px;
+    height: 66px;
+    background: linear-gradient(180deg, #1a0a02 0%, var(--cb-ins) 100%);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 1rem;
+    overflow: hidden;
+  }
+  .bgb-ins-icon { opacity: 0; transform: scale(.6); transition: opacity .3s, transform .3s; }
+  .bgb-ins-icon.show { opacity: 1; transform: scale(1); }
+
+  /* Front face */
+  .bgb-front {
+    width: 444px;
+    height: 360px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 0 6px 6px;
+    background-image:
+      linear-gradient(165deg, #d4955a 0%, var(--cb-front) 50%, #a86830 100%),
+      repeating-linear-gradient(90deg, transparent 0, transparent 22px, rgba(0,0,0,.04) 22px, rgba(0,0,0,.04) 23px);
+    background-blend-mode: multiply;
+    box-shadow:
+      42px 0 0 var(--cb-side),
+      42px 30px 0 var(--cb-dark),
+      0 8px 60px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.08);
+  }
+
+  /* ── Floating idle animation ── */
+  @keyframes boxIdle {
+    0%, 100% { transform: translateY(0px) rotateZ(0deg); }
+    33%       { transform: translateY(-8px) rotateZ(.5deg); }
+    66%       { transform: translateY(-4px) rotateZ(-.3deg); }
+  }
+
+  /* Brand logo on front face */
+  .bgb-brand {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -55%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bgb-brand-logo {
+    width: 165px;
+    height: 165px;
+    border-radius: 30px;
+    box-shadow:
+      0 12px 32px rgba(0,0,0,.45),
+      0 0 0 3px rgba(255,255,255,.12);
+    display: block;
+  }
+
+  /* Tape strip */
+  .bgb-tape {
+    position: absolute;
+    top: -2px; left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    width: 90px; height: 33px;
+    background: var(--cb-tape);
+    border-radius: 2px;
+    opacity: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    will-change: opacity, transform;
+  }
+  .bgb-tape::before, .bgb-tape::after {
+    content:''; position:absolute; top:0; bottom:0;
+    width:1.5px; background:rgba(0,0,0,.12);
+  }
+  .bgb-tape::before { left:30%; } .bgb-tape::after { right:30%; }
+
+  /* Delivery label */
+  .bgb-label {
+    position: absolute;
+    bottom: 33px; left: 50%;
+    transform: translateX(-50%) scale(.8);
+    width: 262px;
+    background: var(--white);
+    border-radius: 6px;
+    padding: 10px 14px;
+    opacity: 0;
+    will-change: opacity, transform;
+    box-shadow: 0 4px 14px rgba(0,0,0,.22);
+  }
+  .bgb-label-head { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+  .bgb-label-logo { font-family:'DM Serif Display',serif; font-size:.9rem; color:var(--green-dark); }
+  .bgb-label-badge { background:var(--green-accent); color:#fff; font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:.55rem; font-weight:700; padding:2px 6px; border-radius:100px; }
+  .bgb-label-address { font-family:'Plus Jakarta Sans',sans-serif; font-size:.68rem; color:#444; line-height:1.45; }
+  .bgb-label-barcode { margin-top:8px; height:18px; opacity:.7;
+    background:repeating-linear-gradient(90deg,#222 0,#222 2px,#fff 2px,#fff 4px,#222 4px,#222 5px,#fff 5px,#fff 8px,#222 8px,#222 10px,#fff 10px,#fff 13px); border-radius:2px; }
+
+  /* Ground shadow */
+  .bgb-shadow {
+    position: absolute;
+    bottom: -14px; left: 50%;
+    transform: translateX(-50%);
+    width: 405px; height: 33px;
+    background: radial-gradient(ellipse, rgba(100,50,10,.4) 0%, transparent 70%);
+    filter: blur(5px);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .bgb-shadow.show { opacity: 1; }
+
+  /* ── Floating ingredients (for fly-in + explode) ── */
+  .bgb-ing {
+    position: absolute;
+    font-size: 6.75rem;
+    opacity: 0;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 20px 28px rgba(0,0,0,.38)) drop-shadow(-4px -4px 10px rgba(200,136,72,.18));
+    pointer-events: none;
+    transform: translate(620px, -80px) scale(.6);
+    transform-style: preserve-3d;
+  }
+
+  /* ── Status label ── */
+  .bgb-status {
+    margin-top: 18px;
+    height: 22px; overflow: hidden;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600; font-size: .82rem;
+    color: rgba(29,74,58,.5); letter-spacing: .5px; text-align: center;
+  }
+  .bgb-status-text {
+    display: block; opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .4s, transform .4s;
+  }
+  .bgb-status-text.active { opacity: 1; transform: translateY(0); }
+
+  /* ── Progress dots (right side) ── */
+  .bgb-progress {
+    position: fixed; right: 20px; top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
+    display: flex; flex-direction: column; gap: 10px;
+    pointer-events: none;
+  }
+  .bgb-dot { width: 7px; height: 7px; border-radius: 50%;
+    background: var(--border); transition: background .35s, transform .35s; }
+  .bgb-dot.active { background: var(--green-accent); transform: scale(1.6); }
+
+  @media (max-width: 768px) {
+    /* Box anchored to bottom of screen, scaled down */
+    #bgbox-theater { align-items: flex-end; padding-bottom: 8px; }
+    /* Glow: much more subtle so it doesn't bleed over content */
+    #bgbox-theater::before { width: 320px; height: 320px; opacity: 0.20; }
+    /* Hide decorative noise on small screens */
+    .bgb-progress { display: none; }
+    .bgb-status   { display: none; }
+    .bgb-shadow   { display: none; }
+  }
+
+  /* ═══════════════════════════ NAV ═══════════════════════════ */
+  .nav { position:fixed; top:0; left:0; right:0; z-index:200; height:var(--nav-h);
+    background:var(--green-dark); box-shadow:0 2px 24px rgba(15,35,28,.35); display:flex; align-items:center; }
+  .nav__inner { display:flex; align-items:center; justify-content:space-between; width:100%; }
+  .nav__logo { font-family:'DM Serif Display',serif; font-size:1.8rem; color:var(--white); letter-spacing:.5px; }
+  .nav__logo span { color:var(--orange-cta); }
+  .nav__links { display:flex; align-items:center; gap:32px; list-style:none; }
+  .nav__links a { font-family:'Plus Jakarta Sans',sans-serif; font-weight:500; font-size:.875rem;
+    color:rgba(255,255,255,.8); transition:color 180ms; }
+  .nav__links a:hover { color:var(--white); }
+  .nav__cta { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:.875rem;
+    background:var(--orange-cta); color:var(--white); padding:10px 22px; border-radius:100px;
+    transition:background 200ms, transform 150ms; min-height:40px; display:inline-flex; align-items:center;
+    touch-action:manipulation; }
+  .nav__cta:hover { background:#e09119; transform:translateY(-1px); }
+  .nav__cta:focus-visible { outline:3px solid var(--white); outline-offset:3px; }
+  .nav__burger { display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer;
+    padding:6px; min-width:44px; min-height:44px; align-items:center; justify-content:center; }
+  .nav__burger span { display:block; width:22px; height:2px; background:var(--white);
+    border-radius:2px; transition:transform 250ms, opacity 250ms; transform-origin:center; }
+  .nav--open .nav__burger span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+  .nav--open .nav__burger span:nth-child(2) { opacity:0; }
+  .nav--open .nav__burger span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+  @media (max-width:768px) {
+    .nav__links { display:none; position:fixed; top:var(--nav-h); left:0; right:0; bottom:0;
+      background:var(--green-dark); flex-direction:column; align-items:flex-start;
+      padding:32px 24px; gap:28px; z-index:199; }
+    .nav--open .nav__links { display:flex; }
+    .nav__links a { font-size:1.2rem; }
+    .nav__burger { display:flex; }
+  }
+
+  /* ═══════════════════════════ SECTIONS ═══════════════════════════ */
+  .section { padding: 96px 0; position: relative; z-index: 1; }
+  .section--cream { background: rgba(245,243,237,.55); backdrop-filter: blur(2px); }
+  .section--white { background: rgba(255,255,255,.58); backdrop-filter: blur(2px); }
+  .section--dark   { background: rgba(29,74,58,.82); backdrop-filter: blur(2px); }
+
+  .hero {
+    min-height: 100vh;
+    padding-top: var(--nav-h);
+    background: transparent;
+    display: flex; align-items: center;
+    position: relative; z-index: 1;
+  }
+  /* Mobile: gradient covers text area with solid cream; box peeks at bottom only */
+  @media (max-width: 768px) {
+    .hero {
+      background: linear-gradient(
+        to bottom,
+        var(--cream) 0%,
+        var(--cream) 70%,
+        rgba(245,243,237,0) 92%
+      );
+    }
+  }
+  /* Desktop: hero content locked to left half so box has room on right */
+  @media (min-width: 769px) {
+    .hero .container { display: grid; grid-template-columns: 1fr 1fr; }
+    .hero__inner { grid-column: 1; }
+  }
+
+  .section__eyebrow { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:.72rem;
+    letter-spacing:2.5px; text-transform:uppercase; color:var(--green-accent); margin-bottom:12px; }
+  .section__title { font-size:clamp(1.75rem,3.5vw,2.75rem); color:var(--green-dark); margin-bottom:16px; text-wrap:balance; }
+  .section__sub { font-size:1.05rem; line-height:1.7; color:var(--text-muted); max-width:520px; }
+  .section__header { margin-bottom:56px; }
+  .section__header--center { text-align:center; }
+  .section__header--center .section__sub { margin:0 auto; }
+
+  /* ═══════════════════════════ HERO ═══════════════════════════ */
+  .hero__inner { min-height:calc(100vh - var(--nav-h)); display:flex; flex-direction:column;
+    justify-content:center; padding:56px 0; max-width:600px; }
+  @media (max-width:768px) {
+    /* Text at top; bottom padding accounts for the peeking box (scale 0.40 ≈ 249px tall, 60px hidden) */
+    .hero__inner { min-height:auto; padding:44px 0 210px; max-width:100%; justify-content:flex-start; }
+  }
+  .hero__badge { display:inline-flex; align-items:center; gap:8px;
+    background:rgba(29,158,117,.12); border:1px solid rgba(29,158,117,.25);
+    color:var(--green-accent); font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:600; font-size:.78rem; letter-spacing:.5px;
+    padding:6px 14px; border-radius:100px; margin-bottom:24px; }
+  .hero__badge-dot { width:7px; height:7px; background:var(--green-accent); border-radius:50%;
+    animation:blink 2s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .hero__title { font-size:clamp(2.5rem,5.5vw,4.2rem); margin-bottom:20px; text-wrap:balance; }
+  .hero__title em { font-style:italic; color:var(--green-accent); }
+  .hero__sub { font-size:clamp(1rem,2vw,1.15rem); line-height:1.7; color:var(--text-muted);
+    max-width:460px; margin-bottom:40px; }
+  .hero__actions { display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-bottom:36px; }
+  .hero__trust { display:flex; flex-wrap:wrap; gap:20px; }
+  .hero__trust-item { display:flex; align-items:center; gap:7px; font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:500; font-size:.83rem; color:var(--text-muted); }
+
+  /* Hero stagger reveal — elements start hidden */
+  .hero-anim { opacity: 0; transform: translateY(32px); }
+  .hero-anim.visible {
+    animation: heroFadeUp .7s cubic-bezier(.22,.68,0,1.2) forwards;
+  }
+  @keyframes heroFadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ═══════════════════════════ STEPS (Cocina 3 pasos) ═══════════════════════════ */
+  .how-it-works .section__eyebrow { color: var(--mint); }
+  .how-it-works .section__title   { color: var(--white); }
+  .how-it-works .section__sub     { color: rgba(255,255,255,.65); }
+  .steps-timeline { position: relative; display: grid;
+    grid-template-columns: repeat(3,1fr); gap: 40px; }
+  .steps-line {
+    position: absolute;
+    top: 35px; left: calc(16.67% + 20px); right: calc(16.67% + 20px);
+    height: 2px;
+    background: repeating-linear-gradient(to right,
+      rgba(159,225,203,.3) 0, rgba(159,225,203,.3) 8px,
+      transparent 8px, transparent 18px);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform .9s cubic-bezier(.16,1,.3,1);
+  }
+  .steps-line.drawn { transform: scaleX(1); }
+  .step { text-align:center; opacity:0; transform:translateY(36px);
+    transition:opacity .6s ease, transform .6s ease; }
+  .step.visible { opacity:1; transform:translateY(0); }
+  .step__bubble { width:72px; height:72px; border-radius:50%;
+    background:rgba(255,255,255,.07); border:2px solid rgba(159,225,203,.35);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 24px; position:relative; z-index:1;
+    transition:background .28s, border-color .28s, transform .28s; }
+  .step.visible .step__bubble {
+    animation: stepPop .5s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes stepPop {
+    0%  { transform:scale(0.4); }
+    70% { transform:scale(1.12); }
+    100%{ transform:scale(1); }
+  }
+  .step:hover .step__bubble { background:var(--green-accent); border-color:var(--green-accent); }
+  .step__num { font-family:'DM Serif Display',serif; font-size:1.65rem; color:var(--white); }
+  .step h3 { font-family:'DM Serif Display',serif; font-size:1.45rem; color:var(--white); margin-bottom:12px; }
+  .step p  { font-size:.95rem; line-height:1.7; color:rgba(255,255,255,.6); }
+  @media (max-width:640px){ .steps-timeline{grid-template-columns:1fr;gap:36px} .steps-line{display:none} }
+
+  /* ═══════════════════════════ RECIPES ═══════════════════════════ */
+  .recipes-slide-wrap { overflow: hidden; }
+  .recipes__track { display:flex; gap:22px; padding-bottom:12px; cursor:grab;
+    scrollbar-width:thin; scrollbar-color:var(--border) transparent; -webkit-overflow-scrolling:touch;
+    overflow-x: auto;
+    opacity: 0; transform: translateX(-80px);
+    transition: opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1);
+  }
+  .recipes__track.visible { opacity:1; transform:translateX(0); }
+  .recipes__track:active { cursor:grabbing; }
+  .recipes__track::-webkit-scrollbar { height:4px; }
+  .recipes__track::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+  @media (max-width:768px) {
+    .recipes-slide-wrap { margin:0 -24px; padding:0 24px; overflow:hidden; }
+    .recipes__track { scrollbar-width:none; padding-left:24px; padding-right:24px; gap:12px; }
+    .recipes__track::-webkit-scrollbar { display:none; }
+    /* Show ~2 cards at a time: (viewport - 2×padding - gap) / 2 ≈ 160px per card */
+    .recipe-card { flex:0 0 clamp(148px,43vw,175px); }
+    .recipe-card__img { height:115px; }
+    .recipe-card__body { padding:12px 13px; }
+    .recipe-card__title { font-size:.95rem; margin-bottom:8px; }
+    .recipe-card__tag  { font-size:.62rem; }
+    .recipe-meta-item  { font-size:.72rem; }
+  }
+  .recipe-card { flex:0 0 272px; background:rgba(255,255,255,.95); border-radius:16px;
+    overflow:hidden; border:1px solid var(--border); transition:transform 250ms, box-shadow 250ms; }
+  .recipe-card:hover { transform:translateY(-6px); box-shadow:0 20px 45px rgba(29,74,58,.14); }
+  .recipe-card__img { height:176px; display:flex; align-items:center; justify-content:center;
+    font-size:3.5rem; position:relative; overflow:hidden; }
+  .recipe-card__img::after { content:''; position:absolute; inset:0;
+    background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.18) 100%); }
+  .recipe-card__pill { position:absolute; top:12px; left:12px; background:var(--orange-cta);
+    color:var(--white); font-family:'Plus Jakarta Sans',sans-serif; font-weight:700;
+    font-size:.68rem; letter-spacing:.5px; padding:4px 10px; border-radius:100px; z-index:1; }
+  .recipe-card__body { padding:18px 20px; }
+  .recipe-card__tag { font-family:'Plus Jakarta Sans',sans-serif; font-weight:600; font-size:.68rem;
+    text-transform:uppercase; letter-spacing:1px; color:var(--green-accent); margin-bottom:7px; }
+  .recipe-card__title { font-family:'DM Serif Display',serif; font-size:1.1rem;
+    color:var(--green-dark); margin-bottom:12px; line-height:1.3; }
+  .recipe-card__meta { display:flex; gap:16px; }
+  .recipe-meta-item { display:flex; align-items:center; gap:5px; font-size:.8rem; color:var(--text-muted); }
+  .recipes__footer { text-align:center; margin-top:44px; }
+
+  /* ═══════════════════════════ FEATURES / BENEFITS ═══════════════════════════ */
+  .features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+  @media (max-width:900px) { .features-grid { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:520px) {
+    .features-grid { grid-template-columns:repeat(2,1fr); gap:12px; }
+    .feature-card { padding:16px 13px; }
+    .feature-card__icon { font-size:1.5rem; margin-bottom:10px; }
+    .feature-card h3 { font-size:.85rem; margin-bottom:6px; }
+    .feature-card p  { font-size:.78rem; line-height:1.55; }
+  }
+  .feature-card {
+    background:var(--white); border-radius:16px; padding:28px 24px;
+    border:1px solid var(--border);
+    opacity:0; transform:translateY(40px) scale(.96);
+    transition:opacity .55s ease, transform .55s ease, box-shadow .25s;
+  }
+  .feature-card.visible { opacity:1; transform:translateY(0) scale(1); }
+  .feature-card:hover { box-shadow:0 12px 36px rgba(29,74,58,.1); transform:translateY(-4px) scale(1); }
+  .feature-card__icon { font-size:2rem; margin-bottom:16px; display:block; }
+  .feature-card h3 { font-size:1.1rem; color:var(--green-dark); margin-bottom:8px; }
+  .feature-card p  { font-size:.9rem; line-height:1.65; color:var(--text-muted); }
+
+  /* ═══════════════════════════ VIDEO ═══════════════════════════ */
+  /* (full rule lives in the animation block below — kept here as a stub) */
+  .video-tag { position:absolute; top:18px; left:18px; background:rgba(0,0,0,.48);
+    backdrop-filter:blur(8px); color:var(--white); font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:600; font-size:.73rem; padding:6px 14px; border-radius:100px; z-index:2; }
+  .video-play { width:72px; height:72px; border-radius:50%; background:var(--orange-cta);
+    display:flex; align-items:center; justify-content:center; position:relative; z-index:2;
+    box-shadow:0 8px 32px rgba(245,166,35,.45); transition:transform .2s, box-shadow .2s; margin-bottom:20px; }
+  .video-play:hover { transform:scale(1.1); box-shadow:0 12px 40px rgba(245,166,35,.55); }
+  .video-play svg { margin-left:4px; }
+  .video-inner p { color:rgba(255,255,255,.55); font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:.82rem; position:relative; z-index:2; }
+
+  /* ═══════════════════════════ PWA INSTALL ═══════════════════════════ */
+  .pwa-box { max-width:680px; margin:0 auto; background:var(--white); border-radius:24px;
+    padding:48px; box-shadow:0 8px 48px rgba(29,74,58,.08); border:1px solid var(--border); }
+  .pwa-tabs { display:flex; gap:8px; margin-bottom:36px;
+    background:var(--cream); padding:6px; border-radius:12px; }
+  .pwa-tab { flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-weight:600; font-size:.82rem;
+    padding:10px 16px; border-radius:8px; border:none; cursor:pointer;
+    background:transparent; color:var(--text-muted);
+    transition:background 200ms, color 200ms, box-shadow 200ms;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    white-space:nowrap; touch-action:manipulation; }
+  .pwa-tab:focus-visible { outline:3px solid var(--orange-cta); outline-offset:2px; }
+  @media (max-width:520px) {
+    .pwa-box { padding:28px 18px; }
+    .pwa-tabs { gap:5px; padding:4px; }
+    .pwa-tab { font-size:.7rem; padding:9px 6px; gap:4px; }
+    .pwa-tab svg { flex-shrink:0; }
+  }
+  .pwa-tab--active { background:var(--white); color:var(--green-dark);
+    box-shadow:0 2px 8px rgba(29,74,58,.12); }
+  .pwa-panel { display:none; }
+  .pwa-panel--active { display:block; }
+  .pwa-steps { display:flex; flex-direction:column; gap:20px; }
+  .pwa-step { display:flex; align-items:flex-start; gap:18px; padding:18px 20px;
+    background:rgba(245,243,237,.5); border-radius:12px; border:1px solid var(--border);
+    opacity:0; transform:translateX(-28px);
+    transition:opacity .45s ease, transform .45s ease; }
+  .pwa-step.visible { opacity:1; transform:translateX(0); }
+  .pwa-step__n { width:32px; height:32px; border-radius:50%; background:var(--green-accent);
+    color:var(--white); font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:.85rem;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .pwa-step__title { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:.9rem;
+    color:var(--green-dark); margin-bottom:4px; }
+  .pwa-step__desc { font-size:.83rem; line-height:1.55; color:var(--text-muted); }
+  .pwa-tag { background:rgba(29,74,58,.08); color:var(--green-dark); padding:2px 8px;
+    border-radius:4px; font-size:.8em; font-family:'Plus Jakarta Sans',sans-serif; font-weight:600; }
+  .pwa-cta { margin-top:32px; text-align:center; opacity:0; transform:translateY(20px);
+    transition:opacity .5s .5s ease, transform .5s .5s ease; }
+  .pwa-cta.visible { opacity:1; transform:translateY(0); }
+
+  /* ═══════════════════════════ TESTIMONIALS ═══════════════════════════ */
+  .testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  @media (max-width:900px){
+    .testi-grid {
+      display:flex; overflow-x:auto; scroll-snap-type:x mandatory;
+      gap:16px; padding-bottom:16px; scrollbar-width:none;
+      /* Bleed to edges for peek effect */
+      margin:0 -24px; padding-left:24px; padding-right:24px;
+    }
+    .testi-grid::-webkit-scrollbar { display:none; }
+    .testi-card { flex:0 0 82%; scroll-snap-align:start; }
+  }
+  .testi-card { background:var(--white); border-radius:20px; padding:32px 28px;
+    border:1px solid var(--border); position:relative;
+    opacity:0; transform:translateY(50px) rotateX(8deg);
+    transition:opacity .6s ease, transform .6s ease; }
+  .testi-card.visible { opacity:1; transform:translateY(0) rotateX(0); }
+  .testi-card:hover { box-shadow:0 16px 44px rgba(29,74,58,.1); }
+  .testi-stars { display:flex; gap:3px; margin-bottom:16px; }
+  .testi-quote { font-family:'DM Serif Display',serif; font-size:4rem; color:var(--green-accent);
+    opacity:.15; line-height:.7; margin-bottom:8px; }
+  .testi-text { font-size:.95rem; line-height:1.7; color:var(--text-muted); font-style:italic; margin-bottom:24px; }
+  .testi-author { display:flex; align-items:center; gap:12px; }
+  .testi-avatar { width:44px; height:44px; border-radius:50%; background:var(--green-dark);
+    color:var(--white); font-family:'Plus Jakarta Sans',sans-serif; font-weight:700;
+    font-size:.8rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .testi-name { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:.88rem; color:var(--green-dark); }
+  .testi-role { font-size:.78rem; color:var(--text-muted); margin-top:2px; }
+
+  /* ═══════════════════════════ CTA FINAL ═══════════════════════════ */
+  .cta-final { background:var(--green-dark); text-align:center; padding:120px 0; }
+  @media (max-width:640px) {
+    .cta-final { padding:80px 0 72px; }
+    .cta-final__title { font-size:clamp(1.75rem,7vw,2.5rem); }
+    .cta-final__sub { font-size:.95rem; margin-bottom:32px; }
+    .cta-final__trust { gap:18px; flex-wrap:nowrap; justify-content:center; }
+    .cta-trust-item { font-size:.75rem; gap:5px; white-space:nowrap; }
+  }
+  .cta-final__eyebrow { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:.72rem;
+    letter-spacing:2.5px; text-transform:uppercase; color:var(--mint); margin-bottom:16px; }
+  .cta-final__title { font-size:clamp(2rem,4.5vw,3.5rem); color:var(--white); margin-bottom:20px; }
+  .cta-final__title em { font-style:italic; color:var(--orange-cta); }
+  .cta-final__sub { font-size:1.05rem; line-height:1.7; color:rgba(255,255,255,.65);
+    max-width:480px; margin:0 auto 48px; }
+  .cta-final__actions { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:48px; }
+  .cta-final__trust { display:flex; gap:32px; justify-content:center; flex-wrap:wrap; }
+  .cta-trust-item { display:flex; align-items:center; gap:8px; font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:500; font-size:.83rem; color:rgba(255,255,255,.65); }
+
+  /* ═══════════════════════════ CONTACTO ═══════════════════════════ */
+  .contact-section { background:var(--cream); padding:80px 0; border-top:1px solid var(--border-light); }
+  .contact-section .section__header { margin-bottom:40px; }
+  .contact-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .contact-card {
+    background:var(--white);
+    border:1px solid #E0DED7;
+    border-radius:16px;
+    padding:28px 24px;
+    display:flex; flex-direction:column; gap:10px;
+    transition:box-shadow .18s, transform .18s;
+  }
+  .contact-card:hover { box-shadow:0 8px 28px rgba(29,74,58,.10); transform:translateY(-2px); }
+  .contact-card a { text-decoration:none; color:inherit; }
+  .contact-card a:hover { text-decoration:none; }
+  .contact-card__icon {
+    width:44px; height:44px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:4px;
+  }
+  .contact-card__icon--mail  { background:rgba(29,158,117,.12); }
+  .contact-card__icon--wa    { background:rgba(37,211,102,.13); }
+  .contact-card__icon--ig    { background:rgba(225,48,108,.10); }
+  .contact-card__label {
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:.72rem; font-weight:700;
+    letter-spacing:.1em; text-transform:uppercase;
+    color:var(--text-muted);
+  }
+  .contact-card__value {
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:.95rem; font-weight:600;
+    color:var(--green-dark);
+    word-break:break-all;
+  }
+  .contact-card__sub {
+    font-size:.8rem; color:var(--text-muted); line-height:1.5;
+  }
+  @media (max-width:720px) {
+    .contact-cards { grid-template-columns:1fr; max-width:380px; margin:0 auto; }
+  }
+
+  /* ═══════════════════════════ FOOTER ═══════════════════════════ */
+  .footer { background:var(--green-dark); border-top:1px solid rgba(255,255,255,.08); padding:64px 0 40px; }
+  .footer__grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:40px; margin-bottom:48px; }
+  @media (max-width:768px) {
+    .footer__grid { grid-template-columns:1fr 1fr; gap:28px; }
+    .footer { padding:48px 0 32px; }
+  }
+  /* Keep 2-col even on phones — never collapse to single column */
+  @media (max-width:480px) {
+    .footer__grid { grid-template-columns:1fr 1fr; gap:20px; }
+    .footer__desc { max-width:100%; font-size:.82rem; }
+    .footer__list li { font-size:.82rem; }
+  }
+  .footer__logo { font-family:'DM Serif Display',serif; font-size:1.6rem; color:var(--white); margin-bottom:12px; }
+  .footer__desc { font-size:.88rem; line-height:1.65; color:rgba(255,255,255,.5); max-width:220px; }
+  .footer__col-head { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:.75rem;
+    letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,255,255,.4); margin-bottom:16px; }
+  .footer__list { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .footer__list a { font-size:.88rem; color:rgba(255,255,255,.6); transition:color .18s; }
+  .footer__list a:hover { color:var(--white); }
+  .footer__list a:focus-visible { outline:3px solid rgba(255,255,255,.6); outline-offset:3px; border-radius:3px; }
+  .footer__bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+    padding-top:24px; border-top:1px solid rgba(255,255,255,.08); }
+  .footer__copy { font-size:.82rem; color:rgba(255,255,255,.35); }
+  .footer__legal { display:flex; gap:24px; }
+  .footer__legal a { font-size:.82rem; color:rgba(255,255,255,.35); transition:color .18s; }
+  .footer__legal a:hover { color:rgba(255,255,255,.6); }
+
+  /* ═══════════════════════════ GLOBAL REVEAL (base — overridden below) ═══════════════════════════ */
+  .reveal:not(.section__header) {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.is-visible:not(.section__header) { opacity: 1; transform: translateY(0); }
+
+  /* ═══════════════════════════════════════════════════════
+     PRESENTATION ANIMATION SYSTEM
+     Smooth, spring-based, staggered entrances throughout
+  ═══════════════════════════════════════════════════════ */
+
+  /* Easing tokens */
+  :root {
+    --ease-expo:    cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-hero:    cubic-bezier(0.22, 0.68, 0, 1.2);
+  }
+
+  /* ── Hero: dramatic stagger ── */
+  .hero-anim { opacity:0; transform:translateY(64px) scale(.93); }
+  .hero-anim.visible {
+    animation: heroFadeUp 1s var(--ease-hero) forwards;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes heroFadeUp { to { opacity:1; transform:translateY(0) scale(1); } }
+
+  /* ── Section headers: children stagger individually ──
+     Container stays visible; each child has its own entrance */
+  .section__header.reveal { opacity:1 !important; transform:none !important; }
+
+  .section__header.reveal > .section__eyebrow {
+    opacity:0; transform:translateX(-40px);
+    transition: opacity .6s var(--ease-expo), transform .6s var(--ease-expo);
+  }
+  .section__header.reveal.is-visible > .section__eyebrow {
+    opacity:1; transform:translateX(0);
+  }
+  .section__header.reveal > .section__title {
+    opacity:0; transform:translateY(48px);
+    transition: opacity .82s var(--ease-expo) .13s, transform .82s var(--ease-expo) .13s;
+  }
+  .section__header.reveal.is-visible > .section__title {
+    opacity:1; transform:translateY(0);
+  }
+  .section__header.reveal > .section__sub {
+    opacity:0; transform:translateY(28px);
+    transition: opacity .7s ease .27s, transform .7s ease .27s;
+  }
+  .section__header.reveal.is-visible > .section__sub {
+    opacity:1; transform:translateY(0);
+  }
+
+  /* ── Steps: spring bounce from below ── */
+  .step {
+    opacity:0; transform:translateY(64px) scale(.88);
+    transition: opacity .9s var(--ease-spring), transform .9s var(--ease-spring);
+  }
+  .step.visible { opacity:1; transform:translateY(0) scale(1); }
+
+  /* ── Recipe track: momentum slide + individual card spring ── */
+  .recipes__track {
+    opacity:0; transform:translateX(-120px) scale(.95);
+    transition: opacity 1s var(--ease-expo), transform 1s var(--ease-expo);
+  }
+  .recipes__track.visible { opacity:1; transform:translateX(0) scale(1); }
+  .recipe-card {
+    opacity:0; transform:translateY(52px) scale(.9);
+    transition: opacity .7s var(--ease-spring), transform .7s var(--ease-spring);
+  }
+  .recipe-card.visible { opacity:1; transform:translateY(0) scale(1); }
+
+  /* ── Feature cards: spring pop ── */
+  .feature-card {
+    opacity:0; transform:translateY(60px) scale(.86);
+    transition: opacity .75s var(--ease-spring), transform .75s var(--ease-spring), box-shadow .25s;
+  }
+  .feature-card.visible { opacity:1; transform:translateY(0) scale(1); }
+  .feature-card__icon { transition: transform .5s var(--ease-spring); }
+  .feature-card:hover .feature-card__icon { transform: scale(1.3) rotate(-8deg); }
+
+  /* ── Video wrap: full definition + reveal animation ── */
+  .video-wrap {
+    width:100%; max-width:860px; margin:0 auto;
+    aspect-ratio:16/9; border-radius:20px; overflow:hidden;
+    box-shadow:0 32px 80px rgba(29,74,58,.18);
+    opacity:0; transform:scale(.84) translateY(56px);
+    transition: opacity 1.1s var(--ease-expo), transform 1.1s var(--ease-expo);
+  }
+  .video-wrap.visible { opacity:1; transform:scale(1) translateY(0); }
+  .video-wrap iframe { width:100%; height:100%; display:block; border:0; }
+
+  /* ── PWA steps: slide from left with scale ── */
+  .pwa-step {
+    opacity:0; transform:translateX(-64px) scale(.94);
+    transition: opacity .65s var(--ease-expo), transform .65s var(--ease-expo);
+  }
+  .pwa-step.visible { opacity:1; transform:translateX(0) scale(1); }
+  .pwa-cta { transition: opacity .5s ease, transform .5s ease; }
+
+  /* ── Testimonial cards: 3D dramatic entrance ── */
+  .testi-card {
+    opacity:0; transform:translateY(76px) rotateX(20deg) scale(.86);
+    transform-origin: center bottom;
+    transition: opacity .85s var(--ease-expo), transform .85s var(--ease-expo);
+  }
+  .testi-card.visible { opacity:1; transform:translateY(0) rotateX(0) scale(1); }
+
+  /* ── Generic .reveal (non-section-header) — upgraded ── */
+  .reveal:not(.section__header) {
+    opacity:0; transform:translateY(40px) scale(.97);
+    transition: opacity .8s var(--ease-expo), transform .8s var(--ease-expo);
+    transition-delay: var(--d, 0s);
+  }
+  .reveal.is-visible:not(.section__header) { opacity:1; transform:translateY(0) scale(1); }
+
+  /* ── Button micro-animations ── */
+  .btn {
+    transition: transform 200ms var(--ease-spring),
+                box-shadow 200ms ease, background 200ms ease, color 200ms ease !important;
+  }
+  .btn:hover { transform: translateY(-4px) scale(1.03) !important; }
+  .btn:active { transform: translateY(0) scale(.97) !important; }
+
+  /* ── Nav link underline sweep ── */
+  .nav__links a {
+    position:relative;
+  }
+  .nav__links a::after {
+    content:''; position:absolute; bottom:-2px; left:0;
+    width:0; height:1.5px; background:var(--white);
+    transition: width .3s var(--ease-expo);
+  }
+  .nav__links a:hover::after { width:100%; }
+  .nav__links a:focus-visible {
+    outline:3px solid var(--orange-cta); outline-offset:4px; border-radius:3px;
+  }
+
+  /* ── Smooth section scroll offset ── */
+  section[id] { scroll-margin-top: calc(var(--nav-h) + 16px); }
+
+  /* ── Recipe card: real image support ── */
+  .recipe-card__img img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform .5s var(--ease-expo);
+  }
+  .recipe-card:hover .recipe-card__img img { transform: scale(1.07); }
+
+  /* ═══════════════════════════ PRECIOS ═══════════════════════════ */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 980px;
+    margin: 0 auto;
+    align-items: center;
+  }
+  .pricing-card {
+    background: rgba(255,255,255,.97);
+    border-radius: 20px;
+    padding: 36px 28px 32px;
+    border: 1.5px solid var(--border);
+    position: relative;
+    opacity: 0;
+    transform: translateY(56px) scale(.92);
+    transition: opacity .75s var(--ease-spring), transform .75s var(--ease-spring), box-shadow .25s;
+  }
+  .pricing-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .pricing-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 24px 60px rgba(29,74,58,.12);
+  }
+  .pricing-card--featured {
+    background: var(--green-dark);
+    border-color: transparent;
+    box-shadow: 0 24px 80px rgba(29,74,58,.28);
+  }
+  .pricing-card--featured.visible { transform: translateY(0) scale(1.05); }
+  .pricing-card--featured:hover {
+    transform: translateY(-6px) scale(1.07);
+    box-shadow: 0 32px 90px rgba(29,74,58,.42);
+  }
+  .pricing-badge {
+    position: absolute; top: -14px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--orange-cta); color: var(--white);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: .7rem; letter-spacing: .9px;
+    text-transform: uppercase; padding: 5px 18px;
+    border-radius: 100px; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(245,166,35,.4);
+  }
+  .pricing-plan-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: .75rem;
+    text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--green-accent); margin-bottom: 4px;
+  }
+  .pricing-card--featured .pricing-plan-name { color: rgba(29,158,117,.75); }
+  .pricing-personas {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem; color: var(--green-dark); line-height: 1.2; margin-bottom: 20px;
+  }
+  .pricing-card--featured .pricing-personas { color: var(--white); }
+  .pricing-price { display: flex; align-items: baseline; gap: 2px; margin-bottom: 4px; }
+  .pricing-amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem; line-height: 1; color: var(--green-dark);
+    font-variant-numeric: tabular-nums;
+  }
+  .pricing-card--featured .pricing-amount { color: var(--white); }
+  .pricing-period {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .82rem; color: var(--text-muted); margin-left: 3px;
+  }
+  .pricing-card--featured .pricing-period { color: rgba(255,255,255,.5); }
+  .pricing-sub {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .8rem; color: var(--text-muted); margin-bottom: 22px;
+  }
+  .pricing-card--featured .pricing-sub { color: rgba(255,255,255,.4); }
+  .pricing-divider { height: 1px; background: var(--border); margin: 0 0 20px; }
+  .pricing-card--featured .pricing-divider { background: rgba(255,255,255,.12); }
+  .pricing-features {
+    list-style: none; padding: 0; margin: 0 0 28px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .pricing-features li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .86rem; color: var(--text-body); line-height: 1.4;
+  }
+  .pricing-card--featured .pricing-features li { color: rgba(255,255,255,.82); }
+  .pricing-check {
+    flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; margin-top: 1px;
+    background-color: rgba(29,158,117,.14);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 5l2.5 2.5L8 3' stroke='%231D9E75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: center;
+  }
+  .pricing-card--featured .pricing-check {
+    background-color: rgba(255,255,255,.15);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 5l2.5 2.5L8 3' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  }
+  .pricing-card .btn { width: 100%; justify-content: center; text-align: center; display: block; }
+  .pricing-note {
+    text-align: center; margin-top: 32px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .82rem; color: var(--text-muted);
+  }
+
+
+  @media (max-width: 860px) {
+    /* Tablet: 1-col centered */
+    .pricing-grid { grid-template-columns: 1fr; max-width: 420px; gap: 24px; }
+    .pricing-card--featured.visible { transform: translateY(0) scale(1); }
+    .pricing-card--featured:hover { transform: translateY(-6px) scale(1.01); }
+  }
+  @media (max-width: 640px) {
+    /* Mobile: horizontal snap carousel */
+    .pricing-grid {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      gap: 14px; max-width: none; align-items: stretch;
+      margin: 0 -24px; padding: 4px 24px 20px;
+      scrollbar-width: none;
+    }
+    .pricing-grid::-webkit-scrollbar { display: none; }
+    .pricing-card {
+      flex: 0 0 80%; scroll-snap-align: start;
+      padding: 28px 22px 24px;
+    }
+    .pricing-card--featured.visible { transform: translateY(0) scale(1); }
+    .pricing-amount { font-size: 2.4rem; }
+    .pricing-personas { font-size: 1.1rem; }
+  }
+
+  /* ═══════════════════════════ PRICING GRID v2 ═══════════════════════════ */
+  .pxg-wrap { max-width: 640px; margin: 0 auto; }
+
+  /* Column headers */
+  .pxg-cols {
+    display: grid;
+    grid-template-columns: 130px 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .pxg-colhead {
+    text-align: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: .78rem;
+    color: var(--green-dark);
+    padding: 10px 6px;
+    border-radius: 10px;
+    background: rgba(29,74,58,.07);
+  }
+  .pxg-colhead span {
+    display: block;
+    font-size: .68rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Data rows */
+  .pxg-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  /* Extra top gap so the Popular badge has room */
+  .pxg-row:has(.pxg-cell--popular) { margin-top: 14px; }
+
+  /* Row label */
+  .pxg-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 8px;
+  }
+  .pxg-label-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--green-dark);
+  }
+  .pxg-label-sub {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .72rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Price cell */
+  .pxg-cell {
+    text-align: center;
+    padding: 14px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    background: var(--white);
+    box-shadow: 0 1px 6px rgba(29,74,58,.07);
+    transition: border-color 150ms, background 150ms,
+                transform 120ms var(--ease-spring), box-shadow 150ms;
+    position: relative;
+    touch-action: manipulation;
+    font-family: inherit;
+    /* reset button defaults */
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .pxg-cell:hover {
+    border-color: var(--mint);
+    background: #f0fdf8;
+    box-shadow: 0 4px 14px rgba(29,74,58,.10);
+  }
+  .pxg-cell:active { transform: scale(.94); }
+  .pxg-cell:focus-visible {
+    outline: 3px solid var(--orange-cta);
+    outline-offset: 2px;
+  }
+  .pxg-cell--active {
+    border-color: var(--green-accent);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(29,158,117,.14), 0 4px 18px rgba(29,74,58,.10);
+  }
+  /* Popular badge — floats above the cell */
+  .pxg-cell--popular::before {
+    content: 'Popular';
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--green-accent);
+    color: var(--white);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .58rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    letter-spacing: .06em;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(29,158,117,.35);
+  }
+
+  /* Cell internals */
+  .pxg-cell-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .65rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    line-height: 1.2;
+  }
+  .pxg-cell-price {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--green-dark);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .pxg-cell--active .pxg-cell-price { color: var(--green-accent); }
+  .pxg-cell-ppx {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .62rem;
+    color: #888780;
+    margin-top: 3px;
+  }
+
+  /* Result / confirmation bar */
+  .pxg-bar {
+    margin-top: 22px;
+    background: var(--green-dark);
+    border-radius: 20px;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    box-shadow: 0 12px 40px rgba(29,74,58,.22);
+  }
+  .pxg-bar-info { flex: 1; min-width: 160px; }
+  .pxg-bar-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.45);
+    margin-bottom: 4px;
+  }
+  .pxg-bar-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.45rem;
+    color: var(--white);
+    line-height: 1.1;
+  }
+  .pxg-bar-price {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--mint);
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .pxg-bar-price span {
+    font-size: .82rem;
+    font-weight: 400;
+    color: rgba(159,225,203,.65);
+  }
+  .pxg-bar-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .pxg-rtag {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .72rem;
+    color: rgba(255,255,255,.65);
+    background: rgba(255,255,255,.1);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .pxg-cols,
+    .pxg-row { grid-template-columns: 72px 1fr 1fr 1fr; gap: 5px; }
+    .pxg-cell { padding: 10px 4px; border-radius: 9px; }
+    .pxg-cell-name { font-size: .57rem; margin-bottom: 3px; }
+    .pxg-cell-price { font-size: .97rem; }
+    .pxg-cell-ppx { display: none; } /* save space on small screens */
+    .pxg-colhead { font-size: .65rem; padding: 7px 4px; }
+    .pxg-colhead span { font-size: .6rem; }
+    .pxg-label-name { font-size: .78rem; }
+    .pxg-label-sub { font-size: .62rem; }
+    .pxg-bar { padding: 16px 18px; border-radius: 14px; gap: 16px; }
+    .pxg-bar-name { font-size: 1.15rem; }
+    .pxg-bar-price { font-size: 1.35rem; }
+    .pxg-bar .btn { width: 100%; justify-content: center; }
+  }
+  @media (max-width: 380px) {
+    .pxg-cols,
+    .pxg-row { grid-template-columns: 58px 1fr 1fr 1fr; gap: 4px; }
+    .pxg-label-name { font-size: .7rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pxg-cell, .pxg-cell:active {
+      transition: border-color 150ms, background 150ms !important;
+      transform: none !important;
+    }
+  }
+
+  /* ═══════════════════════════ SKIP LINK ═══════════════════════════ */
+  .skip-link {
+    position: absolute;
+    top: -200%;
+    left: 16px;
+    background: var(--green-dark);
+    color: var(--white);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    padding: 10px 22px;
+    border-radius: 8px;
+    z-index: 9999;
+    transition: top 0.18s ease;
+    text-decoration: none;
+    border: 2px solid var(--orange-cta);
+  }
+  .skip-link:focus { top: 12px; }
+
+  /* ═══════════════════════════ PREFERS-REDUCED-MOTION ═══════════════════════════ */
+  @media (prefers-reduced-motion: reduce) {
+    /* Hide the decorative GSAP box theater entirely */
+    #bgbox-theater, .bgb-progress { display: none !important; }
+
+    /* Kill badge pulse */
+    .hero__badge-dot { animation: none !important; opacity: 1; }
+
+    /* Hero stagger: show immediately, no animation */
+    .hero-anim, .hero-anim.visible {
+      opacity: 1 !important; transform: none !important;
+      animation: none !important; transition: none !important;
+    }
+
+    /* Steps line */
+    .steps-line { transition: none !important; transform: scaleX(1) !important; }
+
+    /* Step bubble pop */
+    .step.visible .step__bubble { animation: none !important; }
+
+    /* All scroll-triggered reveals: skip straight to final state */
+    .step, .recipes__track, .recipe-card, .feature-card,
+    .video-wrap, .pwa-step, .testi-card, .pricing-card,
+    .pwa-cta, .bgb-ins-icon,
+    .reveal:not(.section__header),
+    .section__header.reveal > .section__eyebrow,
+    .section__header.reveal > .section__title,
+    .section__header.reveal > .section__sub {
+      opacity: 1 !important; transform: none !important;
+      transition: none !important; animation: none !important;
+    }
+
+    /* Button spring animations */
+    .btn, .btn:hover, .btn:active {
+      transition: background 150ms ease, color 150ms ease !important;
+      transform: none !important;
+    }
+
+    /* Nav underline sweep */
+    .nav__links a::after { transition: none !important; }
+
+    /* Recipe image zoom */
+    .recipe-card__img img { transition: none !important; }
+
+    /* Feature icon wobble */
+    .feature-card__icon { transition: none !important; }
+    .feature-card:hover .feature-card__icon { transform: none !important; }
+  }
+
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#hero">Saltar al contenido principal</a>
+
+<!-- ═══════════════════════════════════
+     BACKGROUND BOX THEATER
+═══════════════════════════════════ -->
+<div id="bgbox-theater" aria-hidden="true">
+  <div class="bgb-wrap" id="bgb-wrap">
+
+    <!-- Floating ingredients (fly-in & explode) -->
+    <span class="bgb-ing" id="ing0">🥦</span>
+    <span class="bgb-ing" id="ing1">🧅</span>
+    <span class="bgb-ing" id="ing2">🥩</span>
+    <span class="bgb-ing" id="ing3">🌶️</span>
+    <span class="bgb-ing" id="ing4">🧄</span>
+    <span class="bgb-ing" id="ing5">🫙</span>
+
+    <!-- 3D Box -->
+    <div class="bgb-box" id="bgb-box">
+
+      <!-- Flaps (top of box) -->
+      <div class="bgb-flap-wrap" id="bgb-flaps">
+        <div class="bgb-flap bgb-flap--back"  id="flap-back"></div>
+        <div class="bgb-flap bgb-flap--front" id="flap-front"></div>
+      </div>
+
+      <!-- Box body -->
+      <div class="bgb-body">
+        <!-- Interior (visible when open) -->
+        <div class="bgb-interior" id="bgb-interior">
+          <span class="bgb-ins-icon" id="ins0">🥦</span>
+          <span class="bgb-ins-icon" id="ins1">🧅</span>
+          <span class="bgb-ins-icon" id="ins2">🥩</span>
+          <span class="bgb-ins-icon" id="ins3">🌶️</span>
+        </div>
+        <!-- Front face -->
+        <div class="bgb-front">
+          <div class="bgb-brand">
+            <img src="https://nudra-app.web.app/icons/Icon-192.png" class="bgb-brand-logo" alt="Nudra" width="165" height="165" draggable="false" />
+          </div>
+          <div class="bgb-tape" id="bgb-tape"></div>
+          <div class="bgb-label" id="bgb-label">
+            <div class="bgb-label-head">
+              <span class="bgb-label-logo">Nudra</span>
+              <span class="bgb-label-badge">ENVÍO</span>
+            </div>
+            <p class="bgb-label-address">Calle Libertad 420<br>León, Gto. 37000</p>
+            <div class="bgb-label-barcode"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ground shadow -->
+    <div class="bgb-shadow" id="bgb-shadow"></div>
+
+    <!-- Status text -->
+    <div class="bgb-status" id="bgb-status">
+      <span class="bgb-status-text" id="st0">Tu kit semanal, listo</span>
+      <span class="bgb-status-text" id="st1">Tu semana, ya planeada</span>
+      <span class="bgb-status-text" id="st2">Cargando ingredientes…</span>
+      <span class="bgb-status-text" id="st3">¡En camino a tu puerta!</span>
+      <span class="bgb-status-text" id="st4">¡Instala Nudra hoy!</span>
+      <span class="bgb-status-text" id="st5">¡Hora de cocinar!</span>
+    </div>
+  </div>
+</div>
+
+<!-- Progress dots -->
+<div class="bgb-progress" aria-hidden="true">
+  <div class="bgb-dot" id="dot0"></div>
+  <div class="bgb-dot" id="dot1"></div>
+  <div class="bgb-dot" id="dot2"></div>
+  <div class="bgb-dot" id="dot3"></div>
+  <div class="bgb-dot" id="dot4"></div>
+  <div class="bgb-dot" id="dot5"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     NAV
+═══════════════════════════════════ -->
+<nav class="nav" id="main-nav" role="navigation" aria-label="Navegación principal">
+  <div class="container">
+    <div class="nav__inner">
+      <a href="#" class="nav__logo">Nudr<span>a</span></a>
+      <ul class="nav__links">
+        <li><a href="#como-funciona">Cómo funciona</a></li>
+        <li><a href="#recetas">Recetas</a></li>
+        <li><a href="#beneficios">Beneficios</a></li>
+        <li><a href="#precios">Precios</a></li>
+        <li><a href="#instalar">Instalar</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+        <li><a href="https://nudra-app.web.app" class="nav__cta">Entrar a Nudra</a></li>
+      </ul>
+      <button class="nav__burger" id="nav-burger" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════
+     1 · HERO
+═══════════════════════════════════ -->
+<section class="hero" id="hero" aria-labelledby="hero-title" data-box-state="hero">
+  <div class="container">
+    <div class="hero__inner">
+      <div class="hero__badge hero-anim" style="--delay:.1s">
+        <span class="hero__badge-dot"></span>
+        Disponible en León, Gto.
+      </div>
+      <h1 class="hero__title hero-anim" id="hero-title" style="--delay:.28s">
+        Ingredientes <em>frescos</em>,<br>recetas que te<br>enamoran
+      </h1>
+      <p class="hero__sub hero-anim" style="--delay:.48s">
+        Nudra te entrega cada semana los ingredientes exactos y las recetas para cocinar platillos deliciosos en casa — sin complicaciones, sin desperdicio.
+      </p>
+      <div class="hero__actions hero-anim" style="--delay:.65s">
+        <a href="https://nudra-app.web.app" class="btn btn--primary btn--lg">
+          Empezar ahora
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h12M9 4l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#como-funciona" class="btn btn--outline">Cómo funciona</a>
+      </div>
+      <ul class="hero__trust hero-anim" style="--delay:.8s">
+        <li class="hero__trust-item">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M3 7.5l3 3 6-6" stroke="var(--green-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sin permanencia
+        </li>
+        <li class="hero__trust-item">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M3 7.5l3 3 6-6" stroke="var(--green-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Ingredientes del día
+        </li>
+        <li class="hero__trust-item">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M3 7.5l3 3 6-6" stroke="var(--green-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Pausa cuando quieras
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     2 · COCINA 3 PASOS
+═══════════════════════════════════ -->
+<section class="section section--dark how-it-works" id="como-funciona" aria-labelledby="steps-title" data-box-state="neutral">
+  <div class="container">
+    <div class="section__header section__header--center reveal">
+      <p class="section__eyebrow">Simple como debe ser</p>
+      <h2 class="section__title" id="steps-title">Cocina rico en 3 pasos</h2>
+      <p class="section__sub">Sin planear, sin hacer el súper, sin desperdiciar.</p>
+    </div>
+    <div class="steps-timeline" id="steps-timeline">
+      <div class="steps-line" id="steps-line"></div>
+      <div class="step" data-step="0">
+        <div class="step__bubble"><span class="step__num">1</span></div>
+        <h3>Elige</h3>
+        <p>Selecciona tus 3 recetas favoritas de la semana. Filtramos por alergias y preferencias automáticamente.</p>
+      </div>
+      <div class="step" data-step="1">
+        <div class="step__bubble"><span class="step__num">2</span></div>
+        <h3>Recibe</h3>
+        <p>Tu caja Nudra llega con los ingredientes frescos, ya pesados y listos. Sin faltantes, sin excesos.</p>
+      </div>
+      <div class="step" data-step="2">
+        <div class="step__bubble"><span class="step__num">3</span></div>
+        <h3>Cocina</h3>
+        <p>Sigue las recetas paso a paso. En 20 a 45 minutos tendrás un platillo de restaurante hecho en casa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     3 · RECETAS
+═══════════════════════════════════ -->
+<section class="section section--cream" id="recetas" aria-labelledby="recipes-title" data-box-state="receiving">
+  <div class="container">
+    <div class="section__header reveal">
+      <p class="section__eyebrow">Esta semana en Nudra</p>
+      <h2 class="section__title" id="recipes-title">Recetas que toda la familia adora</h2>
+      <p class="section__sub">Menú renovado cada semana. Más de 12 opciones para que siempre encuentres algo nuevo.</p>
+    </div>
+    <div class="recipes-slide-wrap">
+      <ul class="recipes__track" id="recipes-track" role="list" aria-label="Carrusel de recetas">
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524968/receta01_taco_pastor_pina_p51run.jpg" alt="Tacos al pastor con piña" width="272" height="176" loading="lazy">
+            <span class="recipe-card__pill">Favorita</span>
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Alto en proteína · 2 porciones</p>
+            <h3 class="recipe-card__title">Tacos al pastor con piña</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 30 min</span>
+              <span class="recipe-meta-item">🔥 Fácil</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524969/receta02_panini_italiano_mozzarella_qgadqx.jpg" alt="Panini italiano de mozzarella" width="272" height="176" loading="lazy">
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Vegetariano · 2 porciones</p>
+            <h3 class="recipe-card__title">Panini italiano de mozzarella</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 30 min</span>
+              <span class="recipe-meta-item">🔥 Media</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524962/receta03_hamburguesa_frita_cubana_elq8sn.jpg" alt="Hamburguesa frita cubana" width="272" height="176" loading="lazy">
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Alto en proteína · 2 porciones</p>
+            <h3 class="recipe-card__title">Hamburguesa frita cubana</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 25 min</span>
+              <span class="recipe-meta-item">🔥 Fácil</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524962/receta04_chuleta_cerdo_romero_atfli0.jpg" alt="Chuletas de cerdo al romero" width="272" height="176" loading="lazy">
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Balanceado · 2 porciones</p>
+            <h3 class="recipe-card__title">Chuletas de cerdo al romero</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 25 min</span>
+              <span class="recipe-meta-item">🔥 Fácil</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524962/receta05_Barramundi_ahumado_yuega2.jpg" alt="Pescado ahumado con mantequilla tostada" width="272" height="176" loading="lazy">
+            <span class="recipe-card__pill">Chef's pick</span>
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Alto en proteína · 2 porciones</p>
+            <h3 class="recipe-card__title">Pescado ahumado con mantequilla tostada</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 35 min</span>
+              <span class="recipe-meta-item">🔥 Media</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524964/receta06_linguini_limon_v7dkbj.jpg" alt="Linguine al limón con coles de Bruselas" width="272" height="176" loading="lazy">
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Vegetariano · 2 porciones</p>
+            <h3 class="recipe-card__title">Linguine al limón con coles de Bruselas</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 30 min</span>
+              <span class="recipe-meta-item">🔥 Media</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524964/receta07_panini_pimiento_rojo_aa2snc.jpg" alt="Panini de doble pimiento rojo" width="272" height="176" loading="lazy">
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Vegetariano · 2 porciones</p>
+            <h3 class="recipe-card__title">Panini de doble pimiento rojo</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 30 min</span>
+              <span class="recipe-meta-item">🔥 Media</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524964/receta08_tazon_burrito_pollo_oskftv.jpg" alt="Tazones de burrito con pollo" width="272" height="176" loading="lazy">
+            <span class="recipe-card__pill">Nuevo</span>
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Alto en proteína · 2 porciones</p>
+            <h3 class="recipe-card__title">Tazones de burrito con pollo</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 25 min</span>
+              <span class="recipe-meta-item">🔥 Fácil</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524967/receta11_pollo_nuez_pecana_ya0z5g.jpg" alt="Pollo con costra de nuez" width="272" height="176" loading="lazy">
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Alto en proteína · 2 porciones</p>
+            <h3 class="recipe-card__title">Pollo con costra de nuez</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 35 min</span>
+              <span class="recipe-meta-item">🔥 Media</span>
+            </div>
+          </div>
+        </li>
+        <li class="recipe-card" role="listitem">
+          <div class="recipe-card__img">
+            <img src="https://res.cloudinary.com/dwibt3r44/image/upload/q_auto/f_auto/v1778524969/receta18_filete_balbete_lmjucg.jpg" alt="Filete de res en salsa de champiñones" width="272" height="176" loading="lazy">
+            <span class="recipe-card__pill">Favorita</span>
+          </div>
+          <div class="recipe-card__body">
+            <p class="recipe-card__tag">Alto en proteína · 2 porciones</p>
+            <h3 class="recipe-card__title">Filete de res en salsa de champiñones</h3>
+            <div class="recipe-card__meta">
+              <span class="recipe-meta-item">⏱ 60 min</span>
+              <span class="recipe-meta-item">🔥 Media</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="recipes__footer reveal">
+      <a href="https://nudra-app.web.app" class="btn btn--outline">Ver todas las recetas</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     4 · DISEÑADO PARA CUALQUIER PALADAR
+═══════════════════════════════════ -->
+<section class="section section--white" id="beneficios" aria-labelledby="feat-title" data-box-state="receiving">
+  <div class="container">
+    <div class="section__header section__header--center reveal">
+      <p class="section__eyebrow">Por qué Nudra</p>
+      <h2 class="section__title" id="feat-title">Diseñado para cualquier tipo de paladar</h2>
+      <p class="section__sub">Desde recetas tradicionales mexicanas hasta cocinas del mundo — Nudra se adapta a tus gustos y necesidades.</p>
+    </div>
+    <div class="features-grid" id="features-grid">
+      <div class="feature-card">
+        <span class="feature-card__icon" aria-hidden="true">🌱</span>
+        <h3>Ingredientes frescos y locales</h3>
+        <p>Seleccionamos proveedores de León y alrededores para garantizar frescura y apoyar la economía regional.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-card__icon" aria-hidden="true">⚡</span>
+        <h3>Recetas en 20–45 minutos</h3>
+        <p>Diseñadas para ser rápidas sin sacrificar sabor. Perfectas para noches ocupadas y fines de semana relajados.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-card__icon" aria-hidden="true">🎯</span>
+        <h3>Porciones exactas, cero desperdicio</h3>
+        <p>Solo recibes lo que necesitas. Sin sobras de media col o medio manojo de cilantro olvidado.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-card__icon" aria-hidden="true">🛡️</span>
+        <h3>Filtro de alergias automático</h3>
+        <p>Configura tus restricciones una vez. El app filtra recetas incompatibles antes de que las veas.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-card__icon" aria-hidden="true">🌍</span>
+        <h3>Cocinas del mundo</h3>
+        <p>Italiana, asiática, mediterránea, mexicana y más. Nudra expande tu repertorio culinario cada semana.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-card__icon" aria-hidden="true">📱</span>
+        <h3>App que aprende tus gustos</h3>
+        <p>Nuestro recomendador aprende qué te gusta con cada pedido y afina tus sugerencias automáticamente.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     5 · VIDEO / CÓMO FUNCIONA
+═══════════════════════════════════ -->
+<section class="section section--cream" id="video" aria-labelledby="video-title" data-box-state="sealed">
+  <div class="container">
+    <div class="section__header section__header--center reveal">
+      <p class="section__eyebrow">Míralo en acción</p>
+      <h2 class="section__title" id="video-title">Un kit Nudra, de principio a fin</h2>
+      <p class="section__sub">¿Cómo funciona? Abre la caja, sigue la receta y en menos de 45 minutos tienes un platillo que impresiona.</p>
+    </div>
+    <div class="video-wrap" id="video-wrap">
+      <iframe
+        src="https://www.youtube.com/embed/4xHG9cfq3Jw?rel=0&modestbranding=1&color=white"
+        title="Nudra — Tu kit de cocina semanal en León, Gto."
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+        loading="lazy"
+        style="width:100%;height:100%;border:0;display:block;">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     6 · INSTALA NUDRA
+═══════════════════════════════════ -->
+<section class="section section--white" id="instalar" aria-labelledby="pwa-title" data-box-state="open">
+  <div class="container">
+    <div class="section__header section__header--center reveal">
+      <p class="section__eyebrow">Sin app store</p>
+      <h2 class="section__title" id="pwa-title">Instala Nudra como una app</h2>
+      <p class="section__sub">Nudra funciona como una app nativa en tu teléfono — sin pasar por la App Store ni Google Play.</p>
+    </div>
+    <div class="pwa-box reveal">
+      <div class="pwa-tabs" role="tablist">
+        <button class="pwa-tab pwa-tab--active" role="tab" id="tab-btn-ios" aria-selected="true" aria-controls="panel-ios" onclick="pwaTab('ios')">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><rect x="2.5" y="0.5" width="10" height="14" rx="1.5" stroke="currentColor" stroke-width="1.1"/><circle cx="7.5" cy="12" r=".8" fill="currentColor"/></svg>
+          iPhone
+        </button>
+        <button class="pwa-tab" role="tab" id="tab-btn-android" aria-selected="false" aria-controls="panel-android" onclick="pwaTab('android')">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M3 5.5h9v7a1 1 0 01-1 1H4a1 1 0 01-1-1v-7z" stroke="currentColor" stroke-width="1.1"/><path d="M5 5.5V4a2.5 2.5 0 015 0v1.5M2 8h1M12 8h1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+          Android
+        </button>
+        <button class="pwa-tab" role="tab" id="tab-btn-desktop" aria-selected="false" aria-controls="panel-desktop" onclick="pwaTab('desktop')">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.1"/><path d="M5 13.5h5M7.5 10.5v3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+          Computadora
+        </button>
+      </div>
+
+      <div class="pwa-panel pwa-panel--active" id="panel-ios" role="tabpanel" aria-labelledby="tab-btn-ios">
+        <div class="pwa-steps" id="pwa-steps-ios">
+          <div class="pwa-step"><div class="pwa-step__n">1</div><div><p class="pwa-step__title">Abre nudra-app.web.app en Safari</p><p class="pwa-step__desc">Safari es el único navegador en iOS que permite instalar apps web.</p></div></div>
+          <div class="pwa-step"><div class="pwa-step__n">2</div><div><p class="pwa-step__title">Toca el ícono de Compartir</p><p class="pwa-step__desc">El ícono <span class="pwa-tag">cuadro con flecha ↑</span> en la barra inferior de Safari.</p></div></div>
+          <div class="pwa-step"><div class="pwa-step__n">3</div><div><p class="pwa-step__title">Selecciona "Agregar a pantalla de inicio"</p><p class="pwa-step__desc">Desliza el menú y toca <span class="pwa-tag">Agregar a inicio</span>. ¡Listo!</p></div></div>
+        </div>
+      </div>
+      <div class="pwa-panel" id="panel-android" role="tabpanel" aria-labelledby="tab-btn-android">
+        <div class="pwa-steps" id="pwa-steps-android">
+          <div class="pwa-step"><div class="pwa-step__n">1</div><div><p class="pwa-step__title">Abre Nudra en Chrome</p><p class="pwa-step__desc">Visita nudra-app.web.app en Google Chrome para Android.</p></div></div>
+          <div class="pwa-step"><div class="pwa-step__n">2</div><div><p class="pwa-step__title">Toca el banner de instalación</p><p class="pwa-step__desc">Chrome muestra <span class="pwa-tag">Agregar a pantalla de inicio</span>. Si no aparece, ve al menú <span class="pwa-tag">⋮</span>.</p></div></div>
+          <div class="pwa-step"><div class="pwa-step__n">3</div><div><p class="pwa-step__title">Confirma la instalación</p><p class="pwa-step__desc">Toca "Instalar" y Nudra aparece en tu pantalla de inicio.</p></div></div>
+        </div>
+      </div>
+      <div class="pwa-panel" id="panel-desktop" role="tabpanel" aria-labelledby="tab-btn-desktop">
+        <div class="pwa-steps" id="pwa-steps-desktop">
+          <div class="pwa-step"><div class="pwa-step__n">1</div><div><p class="pwa-step__title">Abre Nudra en Chrome o Edge</p><p class="pwa-step__desc">Ve a nudra-app.web.app en tu computadora.</p></div></div>
+          <div class="pwa-step"><div class="pwa-step__n">2</div><div><p class="pwa-step__title">Haz clic en el ícono de instalar</p><p class="pwa-step__desc">En la barra de dirección verás <span class="pwa-tag">computadora + flecha</span>.</p></div></div>
+          <div class="pwa-step"><div class="pwa-step__n">3</div><div><p class="pwa-step__title">Confirma y abre</p><p class="pwa-step__desc">Nudra se abre como ventana independiente, sin barra del navegador.</p></div></div>
+        </div>
+      </div>
+      <div class="pwa-cta" id="pwa-cta">
+        <a href="https://nudra-app.web.app" class="btn btn--primary">Abrir Nudra ahora <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     7 · TESTIMONIALS
+═══════════════════════════════════ -->
+<section class="section section--cream" id="testimonios" aria-labelledby="testi-title" data-box-state="exploding">
+  <div class="container">
+    <div class="section__header section__header--center reveal">
+      <p class="section__eyebrow">Lo que dicen nuestros clientes</p>
+      <h2 class="section__title" id="testi-title">Familias reales, cocinas reales</h2>
+    </div>
+    <div class="testi-grid" role="list">
+      <div class="testi-card" role="listitem">
+        <div class="testi-stars" aria-label="5 estrellas">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+        </div>
+        <p class="testi-quote" aria-hidden="true">"</p>
+        <blockquote class="testi-text">&#8220;Mis hijos ahora me piden cocinar juntos los miércoles cuando llega la caja. Jamás pensé que iba a hacer pozole en 35 minutos y que quedara así de rico.&#8221;</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">LG</div>
+          <div><p class="testi-name">Lucía García</p><p class="testi-role">Mamá de 3 hijos · León, Gto.</p></div>
+        </div>
+      </div>
+      <div class="testi-card" role="listitem">
+        <div class="testi-stars" aria-label="5 estrellas">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+        </div>
+        <p class="testi-quote" aria-hidden="true">"</p>
+        <blockquote class="testi-text">&#8220;Escojo el martes, llega el miércoles, y el fin de semana tenemos plan familiar. Sin adivinar qué comer. Simple y perfecto.&#8221;</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">CR</div>
+          <div><p class="testi-name">Carlos Ramírez</p><p class="testi-role">Profesionista · León, Gto.</p></div>
+        </div>
+      </div>
+      <div class="testi-card" role="listitem">
+        <div class="testi-stars" aria-label="5 estrellas">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="#EF9F27"><path d="M6.5.8l1.4 3.3 3.5.3-2.6 2.3.8 3.4L6.5 8.4 3.4 10.1l.8-3.4L1.6 4.4l3.5-.3z"/></svg>
+        </div>
+        <p class="testi-quote" aria-hidden="true">"</p>
+        <blockquote class="testi-text">&#8220;Tengo intolerancia al gluten y Nudra filtra todo automáticamente. Por fin como variado sin arriesgarme. Es un alivio enorme.&#8221;</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">MH</div>
+          <div><p class="testi-name">Mariana Herrera</p><p class="testi-role">Nutrióloga · León, Gto.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     8 · PRECIOS
+═══════════════════════════════════ -->
+<section class="section section--white" id="precios" aria-labelledby="precios-title" data-box-state="open">
+  <div class="container">
+    <div class="section__header section__header--center reveal">
+      <p class="section__eyebrow">Planes Nudra</p>
+      <h2 class="section__title" id="precios-title">El kit que se adapta a tu mesa</h2>
+      <p class="section__sub">Elige cuántos comen y cuántas recetas quieres cocinar cada semana. Sin contrato.</p>
+    </div>
+
+    <div class="pxg-wrap reveal">
+      <!-- Column headers -->
+      <div class="pxg-cols" aria-hidden="true">
+        <div></div>
+        <div class="pxg-colhead">Esencial<span>3 recetas</span></div>
+        <div class="pxg-colhead">Plus<span>4 recetas</span></div>
+        <div class="pxg-colhead">Max<span>5 recetas</span></div>
+      </div>
+
+      <!-- Dúo -->
+      <div class="pxg-row">
+        <div class="pxg-label">
+          <div class="pxg-label-name">Dúo</div>
+          <div class="pxg-label-sub">2 personas</div>
+        </div>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Dúo Esencial — $699 por semana" data-p="2" data-r="3" data-n="Dúo" data-t="Esencial" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Dúo Esencial</div>
+          <div class="pxg-cell-price">$699</div>
+          <div class="pxg-cell-ppx">~$116/p</div>
+        </button>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Dúo Plus — $879 por semana" data-p="2" data-r="4" data-n="Dúo" data-t="Plus" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Dúo Plus</div>
+          <div class="pxg-cell-price">$879</div>
+          <div class="pxg-cell-ppx">~$110/p</div>
+        </button>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Dúo Max — $1,049 por semana" data-p="2" data-r="5" data-n="Dúo" data-t="Max" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Dúo Max</div>
+          <div class="pxg-cell-price">$1,049</div>
+          <div class="pxg-cell-ppx">~$105/p</div>
+        </button>
+      </div>
+
+      <!-- Trío -->
+      <div class="pxg-row">
+        <div class="pxg-label">
+          <div class="pxg-label-name">Trío</div>
+          <div class="pxg-label-sub">3 personas</div>
+        </div>
+        <button class="pxg-cell pxg-cell--popular pxg-cell--active" aria-pressed="true" aria-label="Trío Esencial — $929 por semana — Más popular" data-p="3" data-r="3" data-n="Trío" data-t="Esencial" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Trío Esencial</div>
+          <div class="pxg-cell-price">$929</div>
+          <div class="pxg-cell-ppx">~$103/p</div>
+        </button>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Trío Plus — $1,169 por semana" data-p="3" data-r="4" data-n="Trío" data-t="Plus" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Trío Plus</div>
+          <div class="pxg-cell-price">$1,169</div>
+          <div class="pxg-cell-ppx">~$97/p</div>
+        </button>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Trío Max — $1,399 por semana" data-p="3" data-r="5" data-n="Trío" data-t="Max" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Trío Max</div>
+          <div class="pxg-cell-price">$1,399</div>
+          <div class="pxg-cell-ppx">~$93/p</div>
+        </button>
+      </div>
+
+      <!-- Familiar -->
+      <div class="pxg-row">
+        <div class="pxg-label">
+          <div class="pxg-label-name">Familiar</div>
+          <div class="pxg-label-sub">4 personas</div>
+        </div>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Familiar Esencial — $1,149 por semana" data-p="4" data-r="3" data-n="Familiar" data-t="Esencial" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Familiar Esencial</div>
+          <div class="pxg-cell-price">$1,149</div>
+          <div class="pxg-cell-ppx">~$96/p</div>
+        </button>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Familiar Plus — $1,449 por semana" data-p="4" data-r="4" data-n="Familiar" data-t="Plus" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Familiar Plus</div>
+          <div class="pxg-cell-price">$1,449</div>
+          <div class="pxg-cell-ppx">~$91/p</div>
+        </button>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Familiar Max — $1,729 por semana" data-p="4" data-r="5" data-n="Familiar" data-t="Max" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Familiar Max</div>
+          <div class="pxg-cell-price">$1,729</div>
+          <div class="pxg-cell-ppx">~$86/p</div>
+        </button>
+      </div>
+
+      <!-- Gran Mesa -->
+      <div class="pxg-row">
+        <div class="pxg-label">
+          <div class="pxg-label-name">Gran Mesa</div>
+          <div class="pxg-label-sub">5 personas</div>
+        </div>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Gran Mesa Esencial — $1,349 por semana" data-p="5" data-r="3" data-n="Gran Mesa" data-t="Esencial" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Gran Mesa Esencial</div>
+          <div class="pxg-cell-price">$1,349</div>
+          <div class="pxg-cell-ppx">~$90/p</div>
+        </button>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Gran Mesa Plus — $1,699 por semana" data-p="5" data-r="4" data-n="Gran Mesa" data-t="Plus" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Gran Mesa Plus</div>
+          <div class="pxg-cell-price">$1,699</div>
+          <div class="pxg-cell-ppx">~$85/p</div>
+        </button>
+        <button class="pxg-cell" aria-pressed="false" aria-label="Gran Mesa Max — $2,049 por semana" data-p="5" data-r="5" data-n="Gran Mesa" data-t="Max" onclick="pxgSel(this)">
+          <div class="pxg-cell-name">Gran Mesa Max</div>
+          <div class="pxg-cell-price">$2,049</div>
+          <div class="pxg-cell-ppx">~$82/p</div>
+        </button>
+      </div>
+
+      <!-- Confirmation bar -->
+      <div class="pxg-bar" id="pxg-bar" aria-live="polite" aria-atomic="true">
+        <div class="pxg-bar-info">
+          <div class="pxg-bar-label">Tu plan seleccionado</div>
+          <div class="pxg-bar-name" id="pxg-name">Trío Esencial</div>
+          <div class="pxg-bar-price" id="pxg-price">$929<span> / semana</span></div>
+          <div class="pxg-bar-tags">
+            <span class="pxg-rtag" id="pxg-tp">3 personas</span>
+            <span class="pxg-rtag" id="pxg-tr">3 recetas</span>
+            <span class="pxg-rtag">Envío incluido</span>
+            <span class="pxg-rtag">Sin contrato</span>
+          </div>
+        </div>
+        <a href="https://nudra-app.web.app" class="btn btn--primary" style="flex-shrink:0">
+          Empezar ahora
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <p class="pricing-note reveal">Entrega semanal en León, Gto. · Pausa o cancela en cualquier momento</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     9 · CTA FINAL
+═══════════════════════════════════ -->
+<section class="cta-final" id="descargar" aria-labelledby="cta-title" data-box-state="exit">
+  <div class="container">
+    <p class="cta-final__eyebrow reveal">Empieza esta semana</p>
+    <h2 class="cta-final__title reveal" id="cta-title">Tu primera caja Nudra<br><em>te está esperando</em></h2>
+    <p class="cta-final__sub reveal">Únete a las familias de León que ya cocinan diferente. Sin contratos — solo comida real.</p>
+    <div class="cta-final__actions reveal">
+      <a href="https://nudra-app.web.app" class="btn btn--primary btn--lg">
+        Descargar Nudra
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v9M5 8l4 4 4-4M3 15h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#instalar" class="btn btn--ghost">Cómo instalar</a>
+    </div>
+    <div class="cta-final__trust reveal">
+      <div class="cta-trust-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7.5l3 3 6-6" stroke="#9FE1CB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Sin permanencia</div>
+      <div class="cta-trust-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7.5l3 3 6-6" stroke="#9FE1CB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Cancela cuando quieras</div>
+      <div class="cta-trust-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7.5l3 3 6-6" stroke="#9FE1CB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Ingredientes garantizados frescos</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     10 · CONTACTO
+═══════════════════════════════════ -->
+<section class="contact-section" id="contacto" aria-labelledby="contacto-title">
+  <div class="container">
+    <div class="section__header section__header--center reveal">
+      <p class="section__eyebrow">Estamos aquí</p>
+      <h2 class="section__title" id="contacto-title">¿Tienes alguna pregunta?</h2>
+      <p class="section__sub">Respondemos en menos de 24 horas. También puedes escribirnos por WhatsApp o seguirnos en Instagram.</p>
+    </div>
+    <div class="contact-cards reveal">
+
+      <!-- Email -->
+      <a href="mailto:nudraleon@gmail.com" class="contact-card" aria-label="Enviar correo a nudraleon@gmail.com">
+        <div class="contact-card__icon contact-card__icon--mail">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M3 6l8 5 8-5M3 6h16v12H3V6z" stroke="#1D9E75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="contact-card__label">Correo</p>
+        <p class="contact-card__value">nudraleon@gmail.com</p>
+        <p class="contact-card__sub">Para pedidos, cambios y cualquier duda.</p>
+      </a>
+
+      <!-- WhatsApp -->
+      <a href="https://wa.me/525631970238" target="_blank" rel="noopener noreferrer" class="contact-card" aria-label="Abrir WhatsApp con Nudra">
+        <div class="contact-card__icon contact-card__icon--wa">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M11 2C6.03 2 2 6.03 2 11c0 1.6.41 3.1 1.13 4.4L2 20l4.72-1.24A9 9 0 1 0 11 2zm0 16.4a7.4 7.4 0 0 1-3.78-1.04l-.27-.16-2.8.74.75-2.73-.18-.28A7.4 7.4 0 1 1 11 18.4zm4.07-5.52c-.22-.11-1.3-.64-1.5-.71-.2-.07-.35-.11-.5.11-.14.22-.56.71-.69.86-.12.14-.25.16-.47.05-.22-.11-.94-.35-1.78-1.1-.66-.59-1.1-1.31-1.23-1.53-.13-.22-.01-.34.1-.45.1-.1.22-.25.33-.38.11-.13.14-.22.21-.36.07-.14.04-.27-.02-.38-.06-.11-.5-1.2-.68-1.64-.18-.43-.37-.37-.5-.38h-.43c-.15 0-.38.06-.58.27-.2.22-.76.74-.76 1.8s.78 2.09.89 2.23c.11.14 1.53 2.34 3.72 3.28.52.22.93.36 1.24.46.52.17 1 .14 1.37.09.42-.06 1.3-.53 1.48-1.05.18-.52.18-.96.13-1.05-.05-.1-.2-.16-.41-.27z" fill="#25D366"/>
+          </svg>
+        </div>
+        <p class="contact-card__label">WhatsApp Business</p>
+        <p class="contact-card__value">563 197 0238</p>
+        <p class="contact-card__sub">Atención directa y rápida vía chat.</p>
+      </a>
+
+      <!-- Instagram -->
+      <a href="https://www.instagram.com/nudraleon" target="_blank" rel="noopener noreferrer" class="contact-card" aria-label="Ver Instagram de Nudra León">
+        <div class="contact-card__icon contact-card__icon--ig">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="2" y="2" width="18" height="18" rx="5" stroke="#E1306C" stroke-width="1.6"/>
+            <circle cx="11" cy="11" r="4" stroke="#E1306C" stroke-width="1.6"/>
+            <circle cx="16.2" cy="5.8" r="1" fill="#E1306C"/>
+          </svg>
+        </div>
+        <p class="contact-card__label">Instagram</p>
+        <p class="contact-card__value">@nudraleon</p>
+        <p class="contact-card__sub">Recetas, tips y novedades cada semana.</p>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     FOOTER
+═══════════════════════════════════ -->
+<footer class="footer" aria-label="Pie de página">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <p class="footer__logo">Nudra</p>
+        <p class="footer__desc">Ingredientes frescos y recetas reales para que cocinar en casa sea un placer.</p>
+      </div>
+      <div>
+        <p class="footer__col-head">Producto</p>
+        <ul class="footer__list">
+          <li><a href="#recetas">Recetas</a></li>
+          <li><a href="#como-funciona">Cómo funciona</a></li>
+          <li><a href="#beneficios">Beneficios</a></li>
+          <li><a href="https://nudra-app.web.app">Entrar a la app</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer__col-head">Ayuda</p>
+        <ul class="footer__list">
+          <li><a href="#instalar">Instalar la app</a></li>
+          <li><a href="https://nudra-app.web.app">Mi cuenta</a></li>
+          <li><a href="https://nudra-app.web.app">Mis pedidos</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="mailto:nudraleon@gmail.com">nudraleon@gmail.com</a></li>
+          <li><a href="https://wa.me/525631970238" target="_blank" rel="noopener noreferrer">WhatsApp 563 197 0238</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer__col-head">Empresa</p>
+        <ul class="footer__list">
+          <li><a href="/acerca-de-nudra">Acerca de Nudra</a></li>
+          <li><span style="font-size:.88rem;color:rgba(255,255,255,.6);">León, Gto.</span></li>
+          <li><a href="https://www.instagram.com/nudraleon" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p class="footer__copy">© 2026 Nudra. Todos los derechos reservados.</p>
+      <div class="footer__legal">
+        <a href="/aviso-de-privacidad">Aviso de privacidad</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+<script>
+
+/* ── Nav hamburger ─────────────────────────────── */
+const mainNav = document.getElementById('main-nav');
+const navBurger = document.getElementById('nav-burger');
+navBurger.addEventListener('click', () => {
+  const open = mainNav.classList.toggle('nav--open');
+  navBurger.setAttribute('aria-expanded', open);
+  navBurger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+});
+document.querySelectorAll('.nav__links a').forEach(a =>
+  a.addEventListener('click', () => {
+    mainNav.classList.remove('nav--open');
+    navBurger.setAttribute('aria-expanded', 'false');
+    navBurger.setAttribute('aria-label', 'Abrir menú');
+  })
+);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && mainNav.classList.contains('nav--open')) {
+    mainNav.classList.remove('nav--open');
+    navBurger.setAttribute('aria-expanded', 'false');
+    navBurger.setAttribute('aria-label', 'Abrir menú');
+    navBurger.focus();
+  }
+});
+
+/* ── PWA tabs ──────────────────────────────────── */
+const PWA_TABS = ['ios', 'android', 'desktop'];
+function pwaTab(id) {
+  PWA_TABS.forEach(t => {
+    const active = t === id;
+    document.getElementById('tab-btn-' + t).classList.toggle('pwa-tab--active', active);
+    document.getElementById('tab-btn-' + t).setAttribute('aria-selected', active);
+    document.getElementById('panel-' + t).classList.toggle('pwa-panel--active', active);
+  });
+  // Re-run step animations for new panel
+  animatePwaSteps('pwa-steps-' + id);
+}
+
+/* Arrow-key navigation — ARIA tabs pattern */
+(function() {
+  const tablist = document.querySelector('[role="tablist"]');
+  if (!tablist) return;
+  tablist.addEventListener('keydown', e => {
+    const activeBtn = tablist.querySelector('.pwa-tab--active');
+    const idx = PWA_TABS.findIndex(t => 'tab-btn-' + t === activeBtn.id);
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (idx + 1) % PWA_TABS.length;
+    if (e.key === 'ArrowLeft')  next = (idx - 1 + PWA_TABS.length) % PWA_TABS.length;
+    if (e.key === 'Home')       next = 0;
+    if (e.key === 'End')        next = PWA_TABS.length - 1;
+    if (next === -1) return;
+    e.preventDefault();
+    pwaTab(PWA_TABS[next]);
+    document.getElementById('tab-btn-' + PWA_TABS[next]).focus();
+  });
+})();
+
+/* ── Drag-scroll recipes ───────────────────────── */
+(function() {
+  const track = document.getElementById('recipes-track');
+  if (!track) return;
+  let down = false, startX, left, trackLeft;
+  track.addEventListener('mousedown',  e => { down=true; trackLeft=track.offsetLeft; startX=e.pageX-trackLeft; left=track.scrollLeft; track.style.userSelect='none'; });
+  track.addEventListener('mouseleave', () => { down=false; });
+  track.addEventListener('mouseup',    () => { down=false; track.style.userSelect=''; });
+  track.addEventListener('mousemove',  e => { if(!down) return; e.preventDefault(); track.scrollLeft=left-(e.pageX-trackLeft-startX); });
+})();
+
+/* ══════════════════════════════════════════════════
+   BOX ANIMATION SYSTEM — GSAP ScrollTrigger
+   Bidirectional: advances on scroll-down, reverses on scroll-up
+══════════════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  /* Skip all GSAP box animations for users who prefer reduced motion */
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { initFallback(); return; }
+  if (typeof gsap === 'undefined') { initFallback(); return; }
+  if (typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+  }
+
+  /* Mobile: box anchored to bottom at 40% scale — clean, non-saturating */
+  const isMobile  = window.innerWidth <= 768;
+  const BOX_SCALE = isMobile ? 0.40 : 1.0;
+
+  const wrap      = document.getElementById('bgb-wrap');
+  const flapFront = document.getElementById('flap-front');
+  const flapBack  = document.getElementById('flap-back');
+  const tape      = document.getElementById('bgb-tape');
+  const label     = document.getElementById('bgb-label');
+  const interior  = document.getElementById('bgb-interior');
+  const shadow    = document.getElementById('bgb-shadow');
+  const ings      = document.querySelectorAll('.bgb-ing');
+  const insIcons  = document.querySelectorAll('.bgb-ins-icon');
+  const statusTexts = document.querySelectorAll('.bgb-status-text');
+  const dots        = document.querySelectorAll('.bgb-dot');
+
+  /* Initial state: box off-screen top */
+  gsap.set(wrap,      { y: -700, scale: 0.4, rotateZ: -15, opacity: 0 });
+  gsap.set(flapFront, { rotateX: 0 });
+  gsap.set(flapBack,  { rotateX: 0 });
+  gsap.set(tape,      { opacity: 0, scaleX: 0 });
+  gsap.set(label,     { opacity: 0, scale: 0.8 });
+  gsap.set(ings,      { opacity: 0, x: 680, y: -60, scale: 0.4 });
+
+  let currentState  = null;
+  let ingDelayCalls = []; // track delayed calls so we can cancel on state change
+
+  /* Status dots */
+  const stageMap = { hero:0, neutral:1, receiving:2, sealed:3, open:4, exploding:5, exit:5 };
+  function setStatus(state) {
+    const idx = stageMap[state] ?? 0;
+    statusTexts.forEach((t,i) => t.classList.toggle('active', i===idx));
+    dots.forEach((d,i)        => d.classList.toggle('active', i===idx));
+  }
+
+  function cancelPending() {
+    ingDelayCalls.forEach(t => t.kill && t.kill());
+    ingDelayCalls = [];
+    gsap.killTweensOf([wrap, flapFront, flapBack, tape, label, interior]);
+    ings.forEach(ing => gsap.killTweensOf(ing));
+  }
+
+  function openFlaps() {
+    gsap.to(flapFront, { rotateX: -112, duration: 0.55, ease: 'power2.inOut' });
+    gsap.to(flapBack,  { rotateX:  112, duration: 0.55, ease: 'power2.inOut', delay: 0.08 });
+    gsap.to(interior,  { height: 44, opacity: 1, duration: 0.3, delay: 0.4 });
+  }
+  function closeFlaps() {
+    gsap.to(flapFront, { rotateX: 0, duration: 0.5, ease: 'power2.inOut' });
+    gsap.to(flapBack,  { rotateX: 0, duration: 0.5, ease: 'power2.inOut', delay: 0.06 });
+    gsap.to(interior,  { height: 0, opacity: 0, duration: 0.25 });
+  }
+
+  /* Parabolic ingredient launch — resets and re-fires every time */
+  function launchIngredients() {
+    /* On mobile (scale 0.40 parent), pixel positions appear at 40% — multiply to compensate */
+    const lx = isMobile ? 2.2 : 1.0;
+    gsap.set(ings, { opacity: 0, x: 620 * lx, y: -80, scale: 0.6, rotateZ: 0, rotateY: 0 });
+    insIcons.forEach(ic => ic.classList.remove('show'));
+    ings.forEach((ing, i) => {
+      const spin = (i % 2 === 0 ? 1 : -1) * (22 + i * 10);
+      const tl   = gsap.timeline({ delay: i * 0.22 });
+      /* Phase 1: burst from right — big arc up, huge scale for drama */
+      tl.to(ing, { opacity: 1, x: 160 * lx, y: -400 * lx, z: 100, rotateZ: spin, rotateY: 40, scale: 3.2,
+                   duration: 0.55, ease: 'power3.out' })
+      /* Phase 2: crest → curves toward box opening, still large */
+        .to(ing, { x: -50, y: -130, z: 30, rotateZ: spin * 0.5, rotateY: 12, scale: 2.2,
+                   duration: 0.28, ease: 'power1.inOut' })
+      /* Phase 3: dive into box — shrink fast */
+        .to(ing, { x: -55, y: 10, z: -30, scale: 0.55, opacity: 0, rotateZ: 0,
+                   duration: 0.18, ease: 'power3.in',
+                   onComplete: () => {
+                     const icon = insIcons[i % insIcons.length];
+                     if (icon) icon.classList.add('show');
+                   }
+                 });
+    });
+  }
+
+  /* Explode ingredients outward — resets and re-fires */
+  function explodeIngredients() {
+    /* On mobile the wrap is scale 0.40 — pixel positions appear at 40% on screen.
+       Multiply by 2.0 so ingredients scatter dramatically across the screen. */
+    const ex = isMobile ? 2.0 : 1.0;
+    const positions = [
+      { x: -520 * ex, y: -300 * ex }, { x:  480 * ex, y: -260 * ex },
+      { x: -380 * ex, y:  180 * ex }, { x:  430 * ex, y:  220 * ex },
+      { x: -160 * ex, y: -430 * ex }, { x:  150 * ex, y:  390 * ex }
+    ];
+    ings.forEach((ing, i) => {
+      const pos = positions[i] || { x: (Math.random()-.5)*900, y: (Math.random()-.5)*650 };
+      gsap.set(ing, { x: 0, y: 0, z: 0, scale: 0.2, opacity: 0, rotateZ: 0 });
+      gsap.to(ing, {
+        x: pos.x, y: pos.y, z: 80,
+        scale: 3.0, opacity: 1,
+        rotateZ: (Math.random()-.5)*110, rotateY: (Math.random()-.5)*55,
+        duration: 1.2, delay: i * 0.09,
+        ease: 'power3.out'
+      });
+    });
+  }
+
+  /* Adaptive right-side offset: centered on mobile, offset right on desktop */
+  function rightX() {
+    if (isMobile) return 0;
+    return Math.min(280, window.innerWidth * 0.23);
+  }
+
+  /* ── Main state machine ─────────────────────────── */
+  function transitionBox(state) {
+    if (state === currentState) return;
+    cancelPending();
+    currentState = state;
+    setStatus(state);
+
+    const ease = 'power3.inOut';
+    const dur  = 0.85;
+
+    if (state === 'hero') {
+      /* Bounce in — desktop: anchored RIGHT; mobile: peeks 60px from bottom (partially clipped) */
+      gsap.to(wrap, {
+        x: rightX(), y: isMobile ? 90 : 0, z: 0, scale: BOX_SCALE,
+        rotateZ: -3, rotateX: 0, rotateY: isMobile ? 0 : -10,
+        opacity: 1, duration: 1.15, ease: 'back.out(1.5)'
+      });
+      closeFlaps();
+      gsap.to([tape, label], { opacity: 0, duration: 0.3 });
+      gsap.set(ings, { opacity: 0 });
+      shadow.classList.add('show');
+    }
+
+    else if (state === 'neutral') {
+      /* Slightly right, upright, closed — box fully visible at bottom */
+      gsap.to(wrap, {
+        x: rightX() * 0.7, y: 0, z: 0,
+        rotateZ: 2, rotateX: -2, rotateY: isMobile ? 0 : -10,
+        opacity: 1, duration: dur, ease
+      });
+      closeFlaps();
+      gsap.set(ings, { opacity: 0 });
+    }
+
+    else if (state === 'receiving') {
+      /* Tilt left in 3D, open to receive — ingredients fly parabolic arc from right */
+      gsap.to(wrap, {
+        x: isMobile ? -30 : -120, y: 0, z: 0,
+        rotateZ: -33, rotateY: 20, rotateX: 14,
+        opacity: 1, duration: dur, ease
+      });
+      const d1 = gsap.delayedCall(0.45, openFlaps);
+      const d2 = gsap.delayedCall(1.05, launchIngredients);
+      ingDelayCalls.push(d1, d2);
+    }
+
+    else if (state === 'sealed') {
+      /* Sealed with tape + delivery label */
+      closeFlaps();
+      gsap.to(wrap, { x: isMobile ? -50 : -190, y: 0, z: 0, rotateZ: 0, rotateY: -7, rotateX: 0, opacity: 1, duration: dur, ease });
+      gsap.to(tape,  { opacity: 1, scaleX: 1, transformOrigin: 'center', duration: 0.5, delay: 0.7,  ease: 'back.out(1.3)' });
+      gsap.to(label, { opacity: 1, scale: 1,  transformOrigin: 'center bottom', duration: 0.5, delay: 1.1, ease: 'back.out(1.4)' });
+      gsap.set(ings, { opacity: 0 });
+    }
+
+    else if (state === 'open') {
+      /* Lands right with bounce, flaps open wide */
+      const ox = rightX() * 0.8;
+      gsap.to(wrap, {
+        x: ox, y: 20, z: 0, rotateZ: 0, rotateY: 7, rotateX: -9,
+        opacity: 1, duration: 1.05, ease: 'bounce.out'
+      });
+      gsap.to([tape, label], { opacity: 0, duration: 0.3 });
+      const d = gsap.delayedCall(0.75, openFlaps);
+      ingDelayCalls.push(d);
+      gsap.set(ings, { opacity: 0 });
+    }
+
+    else if (state === 'exploding') {
+      /* Box shakes then ingredients scatter in 3D */
+      gsap.to(wrap, { x: 0, y: 0, z: 0, rotateZ: 0, rotateX: 0, rotateY: 0, opacity: 1, duration: 0.6, ease });
+      const d = gsap.delayedCall(0.55, () => {
+        gsap.to(wrap, {
+          keyframes: [
+            { rotateZ:  9, duration: .09 },
+            { rotateZ: -9, duration: .09 },
+            { rotateZ:  5, duration: .08 },
+            { rotateZ:  0, duration: .07 }
+          ]
+        });
+        gsap.delayedCall(0.3, explodeIngredients);
+      });
+      ingDelayCalls.push(d);
+    }
+
+    else if (state === 'exit') {
+      /* Exit downward */
+      gsap.to(wrap, { y: 750, opacity: 0, scale: 0.55, z: 0, duration: 0.9, ease: 'power2.in' });
+      shadow.classList.remove('show');
+      gsap.set(ings, { opacity: 0 });
+    }
+  }
+
+  /* ── ScrollTrigger: bidirectional section ↔ box state ── */
+  /* onEnter      = scroll DOWN into section → set THIS state
+     onEnterBack  = scroll UP back into section → set THIS state
+     onLeaveBack  = scroll UP past section start → set PREVIOUS state  */
+  const sectionOrder = [
+    'hero', 'como-funciona', 'recetas', 'beneficios',
+    'video', 'instalar', 'testimonios', 'precios', 'descargar'
+  ];
+
+  if (typeof ScrollTrigger !== 'undefined') {
+    sectionOrder.forEach((id, index) => {
+      const section = document.getElementById(id);
+      if (!section) return;
+      const state     = section.dataset.boxState;
+      const prevId    = index > 0 ? sectionOrder[index - 1] : null;
+      const prevSec   = prevId ? document.getElementById(prevId) : null;
+      const prevState = prevSec ? prevSec.dataset.boxState : null;
+
+      ScrollTrigger.create({
+        trigger:      section,
+        start:        'top 62%',
+        onEnter:      ()           => transitionBox(state),
+        onEnterBack:  ()           => transitionBox(state),
+        onLeaveBack:  prevState    ? () => transitionBox(prevState) : undefined,
+      });
+    });
+  } else {
+    /* Fallback: IntersectionObserver (no reverse on scroll-up) */
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const s = e.target.dataset.boxState;
+          if (s) transitionBox(s);
+        }
+      });
+    }, { threshold: 0.28, rootMargin: '-4% 0px -4% 0px' });
+    document.querySelectorAll('[data-box-state]').forEach(el => obs.observe(el));
+  }
+
+  /* Initial hero entrance */
+  gsap.delayedCall(0.25, () => {
+    const hero = document.getElementById('hero');
+    if (hero && hero.getBoundingClientRect().top < window.innerHeight) {
+      transitionBox('hero');
+    }
+  });
+});
+
+/* ── Hero text stagger ─────────────────────────── */
+(function() {
+  const els = document.querySelectorAll('.hero-anim');
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      els.forEach((el, i) => {
+        const base = parseFloat(el.style.getPropertyValue('--delay') || 0);
+        const delay = base ? base * 1000 : 80 + i * 130;
+        setTimeout(() => el.classList.add('visible'), delay);
+      });
+      obs.disconnect();
+    }
+  }, { threshold: 0.05 });
+  if (els[0]) obs.observe(document.getElementById('hero'));
+})();
+
+/* ── Steps sequential animation ───────────────── */
+(function() {
+  const container = document.getElementById('steps-timeline');
+  if (!container) return;
+  const steps = container.querySelectorAll('.step');
+  const line  = document.getElementById('steps-line');
+  let fired = false;
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !fired) {
+      fired = true;
+      setTimeout(() => { if (line) line.classList.add('drawn'); }, 100);
+      steps.forEach((step, i) => {
+        setTimeout(() => step.classList.add('visible'), 300 + i * 280);
+      });
+    }
+  }, { threshold: 0.15 });
+  obs.observe(container);
+})();
+
+/* ── Recipes carousel + individual cards ─────────── */
+(function() {
+  const track = document.getElementById('recipes-track');
+  if (!track) return;
+  let fired = false;
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !fired) {
+      fired = true;
+      track.classList.add('visible');
+      const cards = track.querySelectorAll('.recipe-card');
+      cards.forEach((card, i) => {
+        setTimeout(() => card.classList.add('visible'), 200 + i * 90);
+      });
+    }
+  }, { threshold: 0.08 });
+  obs.observe(track);
+})();
+
+/* ── Feature cards stagger ─────────────────────── */
+(function() {
+  const grid = document.getElementById('features-grid');
+  if (!grid) return;
+  const cards = grid.querySelectorAll('.feature-card');
+  let fired = false;
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !fired) {
+      fired = true;
+      cards.forEach((c, i) => {
+        setTimeout(() => c.classList.add('visible'), i * 80);
+      });
+    }
+  }, { threshold: 0.08 });
+  obs.observe(grid);
+})();
+
+/* ── Video section ─────────────────────────────── */
+(function() {
+  const wrap = document.getElementById('video-wrap');
+  if (!wrap) return;
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { wrap.classList.add('visible'); obs.disconnect(); }
+  }, { threshold: 0.12 });
+  obs.observe(wrap);
+})();
+
+/* ── PWA steps sequential ──────────────────────── */
+function animatePwaSteps(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const steps = container.querySelectorAll('.pwa-step');
+  steps.forEach(s => s.classList.remove('visible'));
+  steps.forEach((s, i) => {
+    setTimeout(() => s.classList.add('visible'), 80 + i * 160);
+  });
+  const cta = document.getElementById('pwa-cta');
+  if (cta) {
+    cta.classList.remove('visible');
+    setTimeout(() => cta.classList.add('visible'), 80 + steps.length * 160 + 80);
+  }
+}
+(function() {
+  const box = document.querySelector('.pwa-box');
+  if (!box) return;
+  let fired = false;
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !fired) {
+      fired = true;
+      const activeTab = document.querySelector('.pwa-tab--active');
+      const id = activeTab ? activeTab.id.replace('tab-btn-', '') : 'ios';
+      animatePwaSteps('pwa-steps-' + id);
+    }
+  }, { threshold: 0.12 });
+  obs.observe(box);
+})();
+
+/* ── Testimonials 3D entrance ──────────────────── */
+(function() {
+  const cards = document.querySelectorAll('.testi-card');
+  let fired = false;
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !fired) {
+      fired = true;
+      cards.forEach((c, i) => {
+        setTimeout(() => c.classList.add('visible'), i * 140);
+      });
+    }
+  }, { threshold: 0.08 });
+  if (cards[0]) obs.observe(cards[0].closest('section'));
+})();
+
+/* ── Pricing cards stagger ─────────────────────── */
+(function() {
+  const grid = document.getElementById('pricing-grid');
+  if (!grid) return;
+  const cards = grid.querySelectorAll('.pricing-card');
+  let fired = false;
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !fired) {
+      fired = true;
+      cards.forEach((c, i) => {
+        setTimeout(() => c.classList.add('visible'), i * 120);
+      });
+    }
+  }, { threshold: 0.1 });
+  obs.observe(grid);
+})();
+
+/* ── Global reveal — auto-stagger siblings ─────── */
+(function() {
+  /* Assign --d delay to sibling .reveal elements within each parent */
+  document.querySelectorAll('.reveal').forEach(el => {
+    const siblings = Array.from(el.parentElement.querySelectorAll(':scope > .reveal'));
+    if (siblings.length > 1) {
+      const idx = siblings.indexOf(el);
+      if (idx > 0) el.style.setProperty('--d', (idx * 0.11) + 's');
+    }
+  });
+
+  const revObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('is-visible'); revObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+})();
+
+/* ── Pricing grid ──────────────────────────────── */
+(function() {
+  var prices = {
+    2:{3:699,4:879,5:1049},
+    3:{3:929,4:1169,5:1399},
+    4:{3:1149,4:1449,5:1729},
+    5:{3:1349,4:1699,5:2049}
+  };
+  window.pxgSel = function(el) {
+    document.querySelectorAll('.pxg-cell').forEach(function(c) {
+      c.classList.remove('pxg-cell--active');
+      c.setAttribute('aria-pressed', 'false');
+    });
+    el.classList.add('pxg-cell--active');
+    el.setAttribute('aria-pressed', 'true');
+    var p = +el.dataset.p, r = +el.dataset.r;
+    var n = el.dataset.n, t = el.dataset.t;
+    var price = prices[p][r];
+    document.getElementById('pxg-name').textContent = n + ' ' + t;
+    document.getElementById('pxg-price').innerHTML =
+      '$' + price.toLocaleString('es-MX') + '<span> / semana</span>';
+    document.getElementById('pxg-tp').textContent = p + ' persona' + (p > 1 ? 's' : '');
+    document.getElementById('pxg-tr').textContent = r + ' recetas';
+  };
+})();
+
+/* ── Fallback if GSAP unavailable ─────────────── */
+function initFallback() {
+  const wrap = document.getElementById('bgb-wrap');
+  if (wrap) wrap.style.cssText = 'opacity:1;transform:none';
+}
+
+</script>
+</body>
+</html>
