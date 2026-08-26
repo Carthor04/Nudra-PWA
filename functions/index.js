@@ -189,47 +189,86 @@ exports.crearPagoIntentHttp = onRequest(
   }
 );
 
-// ── crearPedidoPruebaAdmin ───────────────────────────────────────────────────
-// Endpoint temporal (solo para pruebas de pago). Crear un pedido de $10 MXN.
-// Eliminar esta función cuando ya no sea necesaria.
-// Uso: GET /api/crear-pedido-prueba?token=nudra-test-carth-2025
-exports.crearPedidoPruebaAdmin = onRequest(
-  { region: 'us-central1' },
-  async (req, res) => {
-    if (req.query.token !== 'nudra-test-carth-2025') {
-      return res.status(403).json({ error: 'Forbidden' });
-    }
-    const now = new Date();
-    const monday = new Date(now);
-    monday.setDate(now.getDate() - (now.getDay() || 7) + 1);
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    const semana = `${monday.getDate()} - ${sunday.getDate()} ${meses[sunday.getMonth()]}`;
+// ── _notificarAdmins ─────────────────────────────────────────────────────────
+// Helper interno: busca todos los usuarios con role=='admin' en Firestore,
+// obtiene sus tokens FCM y envía la notificación a cada uno.
+// Limpia automáticamente tokens expirados o inválidos.
+async function _notificarAdmins({ title, body, link = '/' }) {
+  const snap = await admin.firestore()
+    .collection('users')
+    .where('role', '==', 'admin')
+    .get();
 
-    const ref = await admin.firestore().collection('pedidos').add({
-      userId: 'CuEcoH2TvAabjz402hf0g434OLm2',
-      porciones: '1',
-      recetas: ['Pedido de prueba — $10 MXN'],
-      recetasImagenes: [''],
-      estado: 'pendiente_pago',
-      total: 10,
-      semana,
-      entrega: {
-        fecha: `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`,
-        horario: '10:00 am – 2:00 pm',
-        zona: 'Zona Norte, León Gto.',
+  const tokens = [];
+  const refs   = [];
+  snap.forEach(doc => {
+    const token = doc.data().fcmToken;
+    if (token) { tokens.push(token); refs.push(doc.ref); }
+  });
+
+  if (tokens.length === 0) {
+    console.log('_notificarAdmins: ningún admin tiene token FCM registrado.');
+    return;
+  }
+
+  const result = await admin.messaging().sendEachForMulticast({
+    tokens,
+    notification: { title, body },
+    webpush: {
+      notification: {
+        icon: '/icons/Icon-192.png',
+        badge: '/icons/Icon-192.png',
+        requireInteraction: true,
       },
-      fechaCreacion: admin.firestore.FieldValue.serverTimestamp(),
-      esPrueba: true,
-    });
+      fcmOptions: { link },
+    },
+  });
 
-    return res.status(200).send(
-      `<h2>✅ Pedido de prueba creado</h2>
-       <p>ID: <b>${ref.id}</b></p>
-       <p>Abre la app → Mi Kit → verás "Pago pendiente" → toca "Completar pago" → se cobrará $10 MXN.</p>
-       <p><a href="https://nudra-app.web.app">Ir a Nudra →</a></p>`
-    );
+  // Limpiar tokens inválidos
+  const cleanups = [];
+  result.responses.forEach((resp, i) => {
+    if (!resp.success) {
+      const code = resp.error?.code;
+      if (
+        code === 'messaging/registration-token-not-registered' ||
+        code === 'messaging/invalid-registration-token'
+      ) {
+        cleanups.push(refs[i].update({ fcmToken: admin.firestore.FieldValue.delete() }));
+        console.warn(`Token FCM inválido eliminado para admin uid=${refs[i].id}`);
+      } else {
+        console.error('Error FCM admin:', resp.error);
+      }
+    }
+  });
+  if (cleanups.length) await Promise.all(cleanups);
+  console.log(`_notificarAdmins: enviado a ${result.successCount}/${tokens.length} admins.`);
+}
+
+// ── notificarNuevoPedidoAdmin ────────────────────────────────────────────────
+// Se dispara cuando se crea un nuevo pedido.
+// Notifica a todos los admins con FCM token registrado.
+exports.notificarNuevoPedidoAdmin = onDocumentCreated(
+  { document: 'pedidos/{pedidoId}', region: 'us-central1' },
+  async (event) => {
+    const data = event.data?.data();
+    if (!data) return;
+
+    // Ignorar pedidos de prueba
+    if (data.esPrueba === true) return;
+
+    const userName  = data.userName  || 'Cliente';
+    const porciones = data.porciones || '?';
+    const numRecetas = (data.recetas || []).length;
+
+    try {
+      await _notificarAdmins({
+        title: '🛒 Nuevo pedido recibido',
+        body:  `${userName} — ${porciones} pers. · ${numRecetas} recetas`,
+        link:  '/',
+      });
+    } catch (err) {
+      console.error('notificarNuevoPedidoAdmin error:', err);
+    }
   }
 );
 
@@ -237,56 +276,72 @@ exports.crearPedidoPruebaAdmin = onRequest(
 // Firestore trigger: se ejecuta cuando se actualiza un pedido.
 // Si cambió el estado, envía una notificación push FCM al usuario.
 // ── notificarMensajeChat ─────────────────────────────────────────────────────
-// Se dispara cuando el admin envía un mensaje al chat de un usuario.
-// Envía notificación push FCM al usuario para que sepa que tiene un mensaje nuevo.
+// Se dispara cuando se crea un mensaje en cualquier chat.
+// - Admin escribe → notifica al usuario.
+// - Usuario escribe → notifica a todos los admins.
 exports.notificarMensajeChat = onDocumentCreated(
   { document: 'chats/{userId}/messages/{messageId}', region: 'us-central1' },
   async (event) => {
     const data = event.data?.data();
     if (!data) return;
 
-    // Solo notificar al usuario cuando el mensaje es del admin
     const isAdmin = data.isAdmin === true;
-    if (!isAdmin) return;
+    const userId  = event.params.userId;
+    const text    = data.text || '';
+    const preview = text.length > 60 ? text.substring(0, 60) + '…' : (text || '…');
 
-    const userId = event.params.userId;
+    if (isAdmin) {
+      // Admin → Usuario: notificar al usuario dueño del chat
+      const userRef  = admin.firestore().collection('users').doc(userId);
+      const userSnap = await userRef.get();
+      if (!userSnap.exists) return;
 
-    // Leer el token FCM del usuario
-    const userRef  = admin.firestore().collection('users').doc(userId);
-    const userSnap = await userRef.get();
-    if (!userSnap.exists) return;
+      const fcmToken = userSnap.data()?.fcmToken;
+      if (!fcmToken) return;
 
-    const fcmToken = userSnap.data()?.fcmToken;
-    if (!fcmToken) return;
-
-    const text = data.text || 'Tienes un mensaje nuevo de Nudra';
-    const preview = text.length > 60 ? text.substring(0, 60) + '…' : text;
-
-    try {
-      await admin.messaging().send({
-        token: fcmToken,
-        notification: {
-          title: '💬 Nudra — Soporte',
-          body: preview,
-        },
-        webpush: {
-          notification: {
-            icon: '/icons/Icon-192.png',
-            badge: '/icons/Icon-192.png',
-            requireInteraction: false,
+      try {
+        await admin.messaging().send({
+          token: fcmToken,
+          notification: { title: '💬 Nudra — Soporte', body: preview },
+          webpush: {
+            notification: {
+              icon: '/icons/Icon-192.png',
+              badge: '/icons/Icon-192.png',
+              requireInteraction: false,
+            },
+            fcmOptions: { link: '/' },
           },
-          fcmOptions: { link: '/' },
-        },
-      });
-      console.log(`Notificación de chat enviada a userId=${userId}`);
-    } catch (err) {
-      if (
-        err.code === 'messaging/registration-token-not-registered' ||
-        err.code === 'messaging/invalid-registration-token'
-      ) {
-        await userRef.update({ fcmToken: admin.firestore.FieldValue.delete() });
-      } else {
-        console.error('Error enviando notificación de chat:', err);
+        });
+        console.log(`Chat admin→usuario: notificado userId=${userId}`);
+      } catch (err) {
+        if (
+          err.code === 'messaging/registration-token-not-registered' ||
+          err.code === 'messaging/invalid-registration-token'
+        ) {
+          await userRef.update({ fcmToken: admin.firestore.FieldValue.delete() });
+        } else {
+          console.error('Error notificando chat al usuario:', err);
+        }
+      }
+    } else {
+      // Usuario → Admin: notificar a todos los admins
+      // Obtener nombre del usuario para el body
+      let nombreUsuario = data.senderName || 'Cliente';
+      try {
+        const userSnap = await admin.firestore().collection('users').doc(userId).get();
+        if (userSnap.exists) {
+          nombreUsuario = userSnap.data()?.name || nombreUsuario;
+        }
+      } catch (_) {}
+
+      try {
+        await _notificarAdmins({
+          title: `💬 Soporte — ${nombreUsuario}`,
+          body:  preview,
+          link:  '/',
+        });
+      } catch (err) {
+        console.error('notificarMensajeChat (usuario→admin) error:', err);
       }
     }
   }
